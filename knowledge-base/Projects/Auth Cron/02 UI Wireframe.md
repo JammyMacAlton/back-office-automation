@@ -12,7 +12,7 @@ tags:
 ```text
 ┌─ DRAWER ─────────────────────────────────────┐
 │  Auth Cron                                      │
-│  PrivateCompany1CRM Add Payment authorization — Credit Card or Paper Check.                   │
+│  PrivateCompany1 CRM Add Payment authorization — Credit Card or Paper Check.                   │
 │  [config warn if missing]                    │
 │  CSV [Browse] [Use template]                 │
 │  Workers 1–12 · Step delay · Headless        │

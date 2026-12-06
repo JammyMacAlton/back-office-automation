@@ -1,6 +1,6 @@
 # Auth Cron (Command Center)
 
-PrivateCompany1CRM **Add Payment** authorization — Credit Card or Paper Check.
+PrivateCompany1 CRM **Add Payment** authorization — Credit Card or Paper Check.
 
 Driven by Command Center (no desktop GUI). Pick CSV → set **Payment Type** + **Method Source** → Start.
 

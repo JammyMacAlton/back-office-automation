@@ -1,5 +1,5 @@
 """
-Updated Auth Cron In Progress Bot — PrivateCompany1CRM payment authorization core.
+Updated Auth Cron In Progress Bot — PrivateCompany1 CRM payment authorization core.
 
 Modern remake of Auth Cron (test1.exe), with recovered payment flow:
   CSV (Quote ID, Policy No, Amount) → Add Payment dialog →

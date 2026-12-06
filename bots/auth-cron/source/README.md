@@ -1,11 +1,11 @@
 # Updated Auth Cron In Progress Bot
 
-Modern Python remake of the legacy **Auth Cron** (`test1.exe`) — PrivateCompany1CRM payment authorization with the same QoL shell as your newer PrivateCompany2 bots.
+Modern Python remake of the legacy **Auth Cron** (`test1.exe`) — PrivateCompany1 CRM payment authorization with the same QoL shell as your newer PrivateCompany2 bots.
 
 ## What it does
 
 1. Reads `Quote ID`, `Policy No`, `Amount` from a CSV  
-2. Logs into PrivateCompany1CRM  
+2. Logs into PrivateCompany1 CRM  
 3. Opens each policy → **Payments** → **Add Payment**  
 4. Sets **Payment Type** (e.g. Finance Payment) and **Method Source** (**Credit Card** or **Paper Check**)  
 5. Submits with `btnProcess` and classifies outcomes  

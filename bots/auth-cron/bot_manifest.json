@@ -1,7 +1,7 @@
 {
   "id": "auth-cron",
   "name": "Auth Cron",
-  "description": "PrivateCompany1CRM Add Payment authorization from Quote ID + Policy No + Amount CSV. Sets Payment Type and Method Source (Credit Card or Paper Check), then processes and classifies results.",
+  "description": "PrivateCompany1 CRM Add Payment authorization from Quote ID + Policy No + Amount CSV. Sets Payment Type and Method Source (Credit Card or Paper Check), then processes and classifies results.",
   "version": "1.3.9",
   "badge": "AUTH",
   "color": "#22c55e",

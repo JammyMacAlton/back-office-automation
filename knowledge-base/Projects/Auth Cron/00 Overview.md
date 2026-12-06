@@ -12,7 +12,7 @@ tags:
 
 ## Summary
 
-PrivateCompany1CRM Add Payment authorization — Credit Card or Paper Check.
+PrivateCompany1 CRM Add Payment authorization — Credit Card or Paper Check.
 
 | Field | Value |
 |-------|-------|

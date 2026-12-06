@@ -114,7 +114,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--payment-type",
         default=DEFAULT_PAYMENT_TYPE,
-        help="PrivateCompany1CRM Payment Type (default: Finance Payment)",
+        help="PrivateCompany1 CRM Payment Type (default: Finance Payment)",
     )
     parser.add_argument(
         "--method-source",

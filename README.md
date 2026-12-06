@@ -22,7 +22,7 @@ real money every weekday, and the safety rules are part of the code, not a polic
 |---|---|
 | What runs | A desktop hub with 20+ browser bots, an unattended daily chain, an Excel refresh pipeline, and the agent workflow |
 | Languages | Python (most of it), PowerShell, one HTML/JS UI file |
-| Size | About 355 files, 159 Python files |
+| Size | About 360 files, 159 Python files |
 | Tests included | 5 test files, 75 tests, all on fake data, all passing (see [Tests](#tests)) |
 | Can it run as is? | No. It needs the private logins, configs and outside systems. It is here to be read |
 | History | One commit: this is a scrubbed snapshot of private repos, not the working history |
@@ -41,6 +41,27 @@ real money every weekday, and the safety rules are part of the code, not a polic
 5. [`pc2-cron-chain/chain.py`](pc2-cron-chain/chain.py): the daily orchestrator (dry run by default, hard stops,
    once-a-day locks, one verified results email).
 6. [`ai-bridge/examples/`](ai-bridge/examples/): a real (redacted) review exchange between the agents.
+
+Or start with the [screenshots](#screenshots).
+
+## Screenshots
+
+Rendered from the real UI code in this repo with **demo data**: made-up IDs, amounts and counts, nothing from a real run.
+The chain panel uses its own built-in demo preview mode, so its title bar says so.
+
+**Command Center: the fleet map during a run.** Bots grouped by area; the running bot pulses green; live RAM/CPU/Chrome chip.
+
+![Command Center fleet map during a run](docs/screenshots/command-center-fleet.png)
+
+<table>
+  <tr>
+    <td width="38%" valign="top"><b>A bot's run panel</b>: settings, live counters, each worker's current step, results as rows
+    finish, and the live feed.<br/><br/><img src="docs/screenshots/command-center-run-panel.png" alt="Auth Cron run panel"/></td>
+    <td valign="top"><b>The daily chain panel</b>: LIVE/Practice switch, one plain sentence for what is happening, the five
+    steps, and a colour-coded log (an outage brake and its release are visible).<br/><br/>
+    <img src="docs/screenshots/chain-panel.png" alt="PC2 Cron Chain panel"/></td>
+  </tr>
+</table>
 
 ## Names in this repo
 

@@ -5,7 +5,7 @@ PC2 Cron Chain - control panel v2 (tkinter, stdlib only). Redesign 2026-10-12 (O
 Simplified 2026-10-12 (Owner: "messy, not intuitive"):
 Header: Practice/LIVE pill + one big plain sentence + one progress bar (% and time left).
 Buttons: two big ones (Refresh Workbook, Start Chain); small Pause/Skip/Stop only while running; More menu.
-Steps: five rows (Refresh workbook, privatecompany2 Cron bot, Auth Inhouse Cron bot, Auth Cron bot, LIST_ID_A Delinquent Dialer);
+Steps: five rows (Refresh workbook, PrivateCompany2 Cron bot, Auth Inhouse Cron bot, Auth Cron bot, LIST_ID_A Delinquent Dialer);
 refresh shows only its current part. Finish card = simple table of list counts. Dark colorful live log below.
 Controls only ever create flag files in state/ (checked by chain.py BETWEEN steps) or start chain.py.
 2026-10-15: an ON-DEMAND dialer button (Delinquent Dialer -> dialer list LIST_ID_A). Separate from Start Chain,
@@ -71,7 +71,7 @@ VIOLET = "#7c3aed"  # the Weekend Chain button (weekend.py, a separate profile)
 UI, UIB = "Segoe UI", "Segoe UI Semibold"
 TOP_STEPS = [  # (key, label) - the five rows Owner sees
     ("refresh", "Refresh workbook"),
-    ("privatecompany2", "privatecompany2 Cron bot"),
+    ("privatecompany2", "PrivateCompany2 Cron bot"),
     ("auth_inhouse", "Auth Inhouse Cron bot"),
     ("auth_cron", "Auth Cron bot"),
     ("dialer", "On-demand dialer"),
