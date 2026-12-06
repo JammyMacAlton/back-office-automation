@@ -26,7 +26,7 @@ real money every weekday, and the safety rules are part of the code, not a polic
 | How it's tested | Three layers: live read-only walkthroughs in hidden browsers, about 4,300 automated test cases in production, and proven runs re-checked item by item (see [How this is tested](#how-this-is-tested)) |
 | Tests included here | 5 test files, 75 tests, all on fake data, all passing (see [Tests](#tests)) |
 | Can it run as is? | No. It needs the private logins, configs and outside systems. It is here to be read |
-| How long | In daily production since August 2026, built up release by release (see [Timeline](#timeline)) |
+| How long | Bots running since at least June 2026, months before this snapshot, built up release by release (see [Timeline](#timeline)) |
 | History | A scrubbed snapshot of private repos, not the working history |
 
 **Start here** (best files to read, in order):
@@ -253,7 +253,8 @@ This was built and hardened over months of daily production, not put together fo
 
 | When | What |
 |---|---|
-| By late July 2026 | First loan-platform bots built |
+| By June 2026 | First bots running as stand-alone tools (CRM payment authorizations, payment sourcing, loan-platform and policy-conversion bots), before Command Center existed |
+| Early Aug 2026 | Command Center hub built. The stand-alone bots move into it under one plugin contract |
 | Aug 10, 2026 | Contract-conversion bot in daily production. 7,880 contracts converted since, across 86 runs by 6 operators |
 | Aug 19, 2026 | Command Center hub put under version control |
 | Oct 8, 2026 | The unattended daily chain starts its run logs. It has run most mornings since |
