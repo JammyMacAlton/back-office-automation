@@ -1,0 +1,13 @@
+﻿{
+    "tasks":  [
+                  "\\S.D.I.R",
+                  "\\PC2 Sheet Refresh Bot",
+                  "\\Hello World Keepalive",
+                  "\\PC2 Cron Chain",
+                  "\\PC2 Cron Chain Weekend",
+                  "\\PC2 Cron Chain Watchdog",
+                  "\\Contract Card Vault Nightly",
+                  "\\Contract Card Vault Watchdog",
+                  "\\Notes Scraper Nightly"
+              ]
+}

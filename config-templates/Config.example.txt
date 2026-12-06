@@ -1,0 +1,13 @@
+; Per-bot login file (each bot folder has its own Config.txt in production; never committed)
+[login]
+username = <crm_username>
+password = <crm_password>
+
+[rules]
+escalation_limit = <cap limited price>
+
+[email]
+smtp_host = <smtp_host>
+smtp_port = 587
+from_email = bot-report@example.com
+to_email = owner@example.com

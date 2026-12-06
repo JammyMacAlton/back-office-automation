@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "match": "Bank Transfer, Payment not taken",
+      "cause": "Loan saved payment method is Bank transfer — Collection Cron only card-charges.",
+      "category": "error"
+    },
+    {
+      "match": "take payment not available",
+      "cause": "Loan page has no Scheduled Payments tab, pre-submit button, or amount field — not a transient timeout.",
+      "category": "error"
+    },
+    {
+      "match": "activate scheduled payments",
+      "cause": "Scheduled Payments tab did not open after 3 attempts — portal slow or stuck session.",
+      "category": "error"
+    },
+    {
+      "match": "manual payment",
+      "status": "already_paid",
+      "cause": "Manual payment already on file today — skip is correct (gate v2.0.2+)."
+    },
+    {
+      "match": "automated payment",
+      "status": "already_paid",
+      "cause": "Automated payment already on file today — skip is correct."
+    },
+    {
+      "match": "escalation",
+      "status": "escalation_account",
+      "cause": "Loan is flagged escalation — bot skipped per policy."
+    },
+    {
+      "match": "payment was successful",
+      "status": "success",
+      "cause": "Payment captured successfully."
+    }
+  ]
+}
+

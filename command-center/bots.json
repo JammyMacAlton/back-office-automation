@@ -1,0 +1,105 @@
+{
+  "bots_root": "bots",
+  "bots": [
+    {
+      "id": "crmpc2-match",
+      "folder": "CRMPC2 Payment Source Match",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-apply-pay-source",
+      "folder": "PrivateCompany1 Apply Pay Source_",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany3-policy-conversion",
+      "folder": "PrivateCompany3 Policy Conversion",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-upload",
+      "folder": "PrivateCompany2 Upload Bot New",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-loan-mod",
+      "folder": "PrivateCompany2 Loan Mod",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-loan-mod-scrape",
+      "folder": "PrivateCompany2 Loan Mod Scrape Bot",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-amount-due-apply",
+      "folder": "PrivateCompany2 Amount Due Apply Bot",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-disable-autopay",
+      "folder": "PrivateCompany2 Disable Autopay",
+      "enabled": true
+    },
+    {
+      "id": "new-conversion-bot",
+      "folder": "NEW CONVERSION BOT",
+      "enabled": true
+    },
+    {
+      "id": "store3-conversions-pca",
+      "folder": "Store 3 Conversions PCA Bot",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-bring-inhouse",
+      "folder": "PrivateCompany1 Bring Inhouse",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-cancellation-cron",
+      "folder": "PrivateCompany1 Cancellation Cron",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany2-collection-cron",
+      "folder": "PrivateCompany2 Collection Cron",
+      "enabled": true
+    },
+    {
+      "id": "apply-to-privatecompany1",
+      "folder": "Apply to PrivateCompany1",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-apply-loan-id",
+      "folder": "PrivateCompany1 Apply Loan ID",
+      "enabled": true
+    },
+    {
+      "id": "auth-cron",
+      "folder": "Auth Cron",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-new-sale-conversions",
+      "folder": "PrivateCompany1 New Sale Conversions",
+      "enabled": true
+    },
+    {
+      "id": "remove-processed-payments-bot",
+      "folder": "Remove Processed Payments Bot",
+      "enabled": true
+    },
+    {
+      "id": "remove-papercheck-bot",
+      "folder": "Remove PaperCheck Bot",
+      "enabled": true
+    },
+    {
+      "id": "privatecompany1-cancellation",
+      "folder": "PrivateCompany1 Cancellation",
+      "enabled": true
+    }
+  ]
+}

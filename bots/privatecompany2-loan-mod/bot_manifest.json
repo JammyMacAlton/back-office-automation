@@ -1,0 +1,143 @@
+{
+  "id": "privatecompany2-loan-mod",
+  "name": "PrivateCompany2 Loan Mod",
+  "description": "Applies PrivateCompany2 loan-modification discounts as payments from a Loan Id + Amount CSV, with same-day Processed skip, escalation skips, and parallel Chrome workers.",
+  "version": "1.2.13",
+  "badge": "MOD",
+  "color": "#a855f7",
+  "category": "PrivateCompany2 Tasks",
+  "tab": "privatecompany2",
+  "adapter": "adapter.py",
+  "capabilities": [
+    "privatecompany2_loan_mod",
+    "csv_loan_amount_input",
+    "apply_discount_as_payment",
+    "ram_efficiency_workers",
+    "allow_same_day_apply",
+    "ignore_same_day_declined"
+  ],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [
+        ".csv"
+      ],
+      "required": true,
+      "label": "Loan Id + Amount + Dealer CSV"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 4,
+      "min": 1,
+      "max": 12,
+      "label": "Workers"
+    },
+    {
+      "key": "allow_same_day_apply",
+      "type": "bool",
+      "default": false,
+      "label": "Allow apply even if payment posted today",
+      "danger": true,
+      "hint": "Bypasses same-day already_applied gates \u2014 a second discount may post. Leave OFF unless intentional."
+    },
+    {
+      "key": "allow_over_escalation_limit",
+      "type": "bool",
+      "default": false,
+      "label": "Allow payments over the escalation cap limited price (up to the PrivateCompany2 cap limited price)",
+      "danger": true,
+      "hint": "OFF (default): amounts over cap limited price (Config.txt [rules] escalation_limit) are skipped as Escalation. ON: amounts over cap limited price are applied. Either way, amounts over cap limited price are skipped and never submitted (PrivateCompany2 hard-caps payments at cap limited price)."
+    },
+    {
+      "key": "ignore_same_day_declined",
+      "type": "bool",
+      "default": false,
+      "label": "Ignore payments DECLINED today (PrivateCompany2 Mail-In)",
+      "hint": "OFF (default). ON: a Payment History row dated today whose status is Declined/Failed does not block the apply; Approved, Pending, Processed or anything else today still blocks, and a history with only declines still counts as no first payment. Set by the PC2 chain's PrivateCompany2 Mail-In step."
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "{input}_COMPLETE_LOANMOD.csv",
+      "label": "Loan mod results CSV (named from input)"
+    }
+  ],
+  "results_ui": {
+    "id_label": "Loan ID",
+    "id_keys": [
+      "loan_id",
+      "Loan ID"
+    ],
+    "columns": [
+      {
+        "key": "loan_id",
+        "label": "Loan ID"
+      },
+      {
+        "key": "amount",
+        "label": "Amount"
+      },
+      {
+        "key": "dealer",
+        "label": "Dealer"
+      },
+      {
+        "key": "status",
+        "label": "Status"
+      },
+      {
+        "key": "message",
+        "label": "Message"
+      },
+      {
+        "key": "worker_id",
+        "label": "Worker"
+      },
+      {
+        "key": "processed_at",
+        "label": "Time"
+      }
+    ],
+    "error_statuses": [
+      "error",
+      "failure",
+      "failed",
+      "needs_review"
+    ],
+    "counter_order": [
+      "Total",
+      "Attempted",
+      "Remaining",
+      "Workers",
+      "Workers Max",
+      "Applied",
+      "Already Applied",
+      "No First Payment",
+      "Escalation",
+      "Over Cap Limited Price",
+      "Needs Review",
+      "Errors"
+    ]
+  },
+  "config_files": [
+    "source/Config.txt",
+    "Config.txt",
+    "source/.env",
+    ".env"
+  ],
+  "input_scan": {
+    "warn_above_rows": 100,
+    "required_columns": [
+      "Loan Id",
+      "Amount",
+      "Dealer"
+    ],
+    "id_columns": [
+      "Loan Id"
+    ],
+    "history_compare": true
+  }
+}

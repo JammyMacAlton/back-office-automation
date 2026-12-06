@@ -1,0 +1,172 @@
+{
+  "id": "auth-cron",
+  "name": "Auth Cron",
+  "description": "PrivateCompany1CRM Add Payment authorization from Quote ID + Policy No + Amount CSV. Sets Payment Type and Method Source (Credit Card or Paper Check), then processes and classifies results.",
+  "version": "1.3.9",
+  "badge": "AUTH",
+  "color": "#22c55e",
+  "category": "PrivateCompany1 Conversion Tasks",
+  "tab": "privatecompany1",
+  "adapter": "adapter.py",
+  "capabilities": [
+    "privatecompany1_auth_cron",
+    "csv_quote_policy_amount_input",
+    "credit_card",
+    "paper_check",
+    "add_payment",
+    "ram_efficiency_workers",
+    "allow_recent_payment_apply"
+  ],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [
+        ".csv"
+      ],
+      "required": true,
+      "label": "Quote ID + Policy No + Amount CSV"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 4,
+      "min": 1,
+      "max": 12,
+      "label": "Workers"
+    },
+    {
+      "key": "payment_type",
+      "type": "select",
+      "default": "Finance Payment",
+      "options": [
+        "Down Payment",
+        "Finance Payment",
+        "Cancel Refund",
+        "Down Payment Refund",
+        "Finance Payment Refund",
+        "Miscellaneous Charge",
+        "Adjustment Refund"
+      ],
+      "required": true,
+      "label": "Payment Type"
+    },
+    {
+      "key": "method_source",
+      "type": "select",
+      "default": "Credit Card",
+      "options": [
+        "Credit Card",
+        "Paper Check"
+      ],
+      "required": true,
+      "label": "Method Source"
+    },
+    {
+      "key": "allow_recent_payment_apply",
+      "type": "bool",
+      "default": false,
+      "label": "Allow apply despite recent payments on file",
+      "danger": true,
+      "hint": "Bypasses all grid skip rules \u2014 duplicate charges possible. Leave OFF unless intentional."
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "{input}_COMPLETE_AUTH.csv",
+      "label": "Auth Cron results CSV (named from input)"
+    }
+  ],
+  "results_ui": {
+    "id_label": "Quote ID",
+    "id_keys": [
+      "quote_id",
+      "Quote ID",
+      "QuoteId"
+    ],
+    "columns": [
+      {
+        "key": "quote_id",
+        "label": "Quote ID"
+      },
+      {
+        "key": "policy_no",
+        "label": "Policy No"
+      },
+      {
+        "key": "amount",
+        "label": "Amount"
+      },
+      {
+        "key": "payment_type",
+        "label": "Payment Type"
+      },
+      {
+        "key": "method_source",
+        "label": "Method Source"
+      },
+      {
+        "key": "status",
+        "label": "Status"
+      },
+      {
+        "key": "reason_code",
+        "label": "Reason"
+      },
+      {
+        "key": "reason_detail",
+        "label": "Reason Detail"
+      },
+      {
+        "key": "message",
+        "label": "Message"
+      },
+      {
+        "key": "worker_id",
+        "label": "Worker"
+      },
+      {
+        "key": "timestamp",
+        "label": "Time"
+      }
+    ],
+    "error_statuses": [
+      "error",
+      "auth_error",
+      "declined",
+      "Error",
+      "Declined"
+    ],
+    "counter_order": [
+      "Total",
+      "Attempted",
+      "Remaining",
+      "Workers",
+      "Workers Max",
+      "Processed",
+      "Declined",
+      "Skipped",
+      "Duplicate",
+      "Errors"
+    ]
+  },
+  "config_files": [
+    "source/Config.txt",
+    "Config.txt",
+    "source/.env",
+    ".env"
+  ],
+  "input_scan": {
+    "warn_above_rows": 3000,
+    "required_columns": [
+      "Quote ID",
+      "Amount"
+    ],
+    "id_columns": [
+      "Quote ID",
+      "QuoteId"
+    ],
+    "history_compare": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "_comment": "Shape of the PC2 Cron Chain config.json (production file excluded). Both switches must be true to start a bot for real.",
+  "real_start": false,
+  "workbook": "\\\\HUB-PC\\PC2Workbook\\<workbook name>.xlsx",
+  "bots": {
+    "privatecompany2-collection-cron": { "real_start": false },
+    "auth-cron": { "real_start": false }
+  },
+  "main_chain": {
+    "steps": {
+      "privatecompany2_collection": { "real_start": false },
+      "auth_inhouse": { "real_start": false },
+      "auth_cron": { "real_start": false }
+    },
+    "privatecompany2_mailin": { "real_start": false },
+    "watchdog": { "report_practice_runs": false }
+  },
+  "email": { "from_email": "bot-report@example.com", "to": ["owner@example.com"] },
+  "sms": { "notify_phones": "<comma-separated numbers>" }
+}

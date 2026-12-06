@@ -1,0 +1,37 @@
+{
+  "id": "example-bot",
+  "name": "Example Bot",
+  "description": "Template bot — copy this folder and replace stub logic.",
+  "version": "0.1.0",
+  "badge": "EX",
+  "color": "#38bdf8",
+  "category": "Other",
+  "tab": "misc",
+  "adapter": "adapter.py",
+  "capabilities": ["example"],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [".csv"],
+      "required": true,
+      "label": "Input CSV"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 1,
+      "min": 1,
+      "max": 12,
+      "label": "Workers"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "results.csv",
+      "label": "Results CSV"
+    }
+  ],
+  "config_files": []
+}

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PrivateCompany2 Loan Mod — Interactive Workflow</title>
+  <style>
+    :root {
+      --accent: #a855f7;
+      --accent-dim: #7c3aed;
+      --bg: #0f1117;
+      --panel: #1a1d27;
+      --panel2: #232735;
+      --text: #e8eaef;
+      --muted: #9aa3b5;
+      --ok: #22c55e;
+      --skip: #eab308;
+      --err: #ef4444;
+      --border: #2f3545;
+      --mono: "Cascadia Code", "Consolas", monospace;
+      --sans: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(120deg, #1a1028, var(--panel));
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100vh - 72px);
+    }
+    nav {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      overflow: auto;
+      padding: 0.75rem;
+    }
+    nav input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+    nav h2 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 1rem 0 0.35rem;
+    }
+    nav button.step {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      padding: 0.45rem 0.55rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    nav button.step:hover { background: var(--panel2); }
+    nav button.step.active {
+      border-color: var(--accent);
+      background: rgba(168, 85, 247, 0.12);
+    }
+    main { padding: 1rem 1.25rem 2rem; overflow: auto; }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-right: 0.35rem;
+    }
+    .badge.guard { border-color: var(--skip); color: #fde68a; }
+    .badge.portal { border-color: var(--accent); color: #e9d5ff; }
+    .badge.out { border-color: var(--ok); color: #bbf7d0; }
+    .detail h2 { margin-top: 0; color: #f3e8ff; }
+    .detail .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem; }
+    .detail ul { padding-left: 1.2rem; }
+    .detail li { margin: 0.35rem 0; }
+    code, .fn {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      background: var(--panel2);
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin: 1rem 0 1.25rem;
+    }
+    .node {
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      max-width: 140px;
+    }
+    .node:hover { border-color: var(--accent); }
+    .node.guard { border-left: 3px solid var(--skip); }
+    .node.action { border-left: 3px solid var(--accent); }
+    .node.terminal { border-left: 3px solid var(--ok); }
+    .node.fail { border-left: 3px solid var(--err); }
+    .arrow { color: var(--muted); font-size: 1.1rem; user-select: none; }
+    table.status {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.75rem;
+    }
+    table.status th, table.status td {
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+    }
+    table.status th { background: var(--panel2); color: var(--muted); }
+    .hint {
+      border-left: 3px solid var(--accent);
+      padding: 0.65rem 0.85rem;
+      background: rgba(168, 85, 247, 0.08);
+      border-radius: 0 8px 8px 0;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { max-height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>PrivateCompany2 Loan Mod — detailed workflow</h1>
+    <p>Code-backed map · <code>payment_core.py</code> + <code>worker.py</code> · Click a step in the sidebar or flow nodes below</p>
+  </header>
+  <div class="layout">
+    <nav id="nav"></nav>
+    <main>
+      <div id="detail" class="detail"></div>
+      <section id="mini-flow"></section>
+    </main>
+  </div>
+  <script>
+    const STEPS = [
+      {
+        id: "cc-start",
+        phase: "Command Center",
+        title: "Start run from hub",
+        tags: ["action"],
+        summary: "User picks CSV, worker count, optional same-day toggle; adapter validates and starts RAM Efficiency workers.",
+        body: `
+          <ul>
+            <li>Bot id: <code>privatecompany2-loan-mod</code> · Adapter: <code>FrameworkBotAdapter</code> (shared queue, not fixed chunks).</li>
+            <li>CSV required columns: <code>Loan Id</code>, <code>Amount</code>, <code>Dealer</code> (<strong>QoL-N27</strong> maps dealer → PrivateCompany2 store slug).</li>
+            <li>Drawer toggle <strong>QoL-N15</strong> <code>allow_same_day_apply</code> (default OFF): when ON, bypasses same-day skip gates only — does not bypass cap limited price / cap limited price rules.</li>
+            <li>Input snapshot + prior COMPLETE archive: platform <strong>FS-P1</strong>, <strong>FS-P2</strong>.</li>
+          </ul>
+        `,
+        flow: ["cc-start", "csv-read", "workers"]
+      },
+      {
+        id: "csv-read",
+        phase: "Command Center",
+        title: "Read & validate CSV",
+        tags: ["action"],
+        summary: "<code>read_payments()</code> normalizes headers, parses dealer, builds job queue.",
+        body: `
+          <ul>
+            <li>Empty loan+amount rows skipped.</li>
+            <li>Invalid dealer label → row error at read time.</li>
+            <li>Each row carries <code>loan_id</code>, <code>amount</code>, <code>dealer</code>, <code>privatecompany2_store</code> for navigation.</li>
+          </ul>
+        `,
+        flow: ["csv-read", "workers"]
+      },
+      {
+        id: "workers",
+        phase: "Workers",
+        title: "Chrome workers (1–12)",
+        tags: ["action"],
+        summary: "Each worker: <code>create_driver</code> → login once → dequeue loans until queue empty.",
+        body: `
+          <ul>
+            <li><code>create_driver</code>: Selenium Manager first; cached <code>.wdm</code> chromedriver fallback if Manager fails.</li>
+            <li><code>login()</code> → PrivateCompany2 sign-in → dismiss dealer prompt if shown.</li>
+            <li>Per loan: <code>process_loan_modification()</code>; results appended to worker CSV + hub counters.</li>
+            <li>Stop / retire: platform cleanup (<strong>FS-P5</strong>, hub Chrome cleanup).</li>
+          </ul>
+        `,
+        flow: ["workers", "pre-guards"]
+      },
+      {
+        id: "pre-guards",
+        phase: "Per loan — before browser",
+        title: "Amount guards (no portal yet)",
+        tags: ["guard"],
+        summary: "Invalid amount, escalation (cap limited price), portal cap (cap limited price).",
+        body: `
+          <table class="status">
+            <tr><th>Check</th><th>Condition</th><th>Status</th><th>Counter</th></tr>
+            <tr><td>Parse amount</td><td>Not a number</td><td><code>error</code></td><td>Errors</td></tr>
+            <tr><td>Escalation limit</td><td>Amount <strong>&gt;</strong> <code>escalation_limit</code> (default <strong>cap limited price</strong> from Config.txt)</td><td><code>escalation_account</code></td><td>Escalation</td></tr>
+            <tr><td>Portal discount cap</td><td>Amount &gt; <strong>cap limited price</strong> (<code>DISCOUNT_AMOUNT_LIMIT</code>)</td><td><code>error</code></td><td>Errors</td></tr>
+          </table>
+          <p class="hint">An amount exactly at the cap limited price is allowed; one cent over is Escalation. These checks run before any tab navigation.</p>
+        `,
+        flow: ["pre-guards", "pay-history", "esc-skip", "cap-skip", "pay-history"]
+      },
+      {
+        id: "esc-skip",
+        phase: "Per loan — before browser",
+        title: "Escalation skip (terminal)",
+        tags: ["guard"],
+        summary: "Row marked Escalation — worker moves to next loan.",
+        body: `<p>Message: discount exceeds escalation limit; no PrivateCompany2 apply attempted.</p>`,
+        flow: ["esc-skip"]
+      },
+      {
+        id: "cap-skip",
+        phase: "Per loan — before browser",
+        title: "Over cap limited price (terminal)",
+        tags: ["guard"],
+        summary: "Portal cannot accept discount above cap.",
+        body: `<p>Status <code>error</code> with portal limit message.</p>`,
+        flow: ["cap-skip"]
+      },
+      {
+        id: "pay-history",
+        phase: "PrivateCompany2 — Payment History",
+        title: "Open Payment History tab",
+        tags: ["portal"],
+        summary: "<code>navigate_to_loan_tab(..., payment-history)</code> then <code>scan_payment_history()</code>.",
+        body: `
+          <table class="status">
+            <tr><th>scan outcome</th><th>Meaning</th><th>Result</th></tr>
+            <tr><td><code>empty</code></td><td>No payment rows on file</td><td><code>no_first_payment</code> · counter <strong>No First Payment</strong></td></tr>
+            <tr><td><code>blocked_today</code></td><td>Approved/Pending payment dated <strong>today</strong> (local PC)</td><td><code>already_applied</code> unless QoL-N15 ON</td></tr>
+            <tr><td><code>ok_to_apply</code></td><td>History exists, none today</td><td>Continue to Loan Modification</td></tr>
+          </table>
+        `,
+        flow: ["pay-history", "no-first", "already-ph", "loan-mod-tab"]
+      },
+      {
+        id: "no-first",
+        phase: "PrivateCompany2 — Payment History",
+        title: "No first payment (terminal)",
+        tags: ["guard"],
+        summary: "Empty payment history — skip apply.",
+        body: `<p>Loan mod discount-as-payment is not attempted when no payments exist.</p>`,
+        flow: ["no-first"]
+      },
+      {
+        id: "already-ph",
+        phase: "PrivateCompany2 — Payment History",
+        title: "Already applied via history (terminal)",
+        tags: ["guard"],
+        summary: "Same-day payment in history table.",
+        body: `<p>Skipped unless <code>allow_same_day_apply</code> is enabled (QoL-N15).</p>`,
+        flow: ["already-ph"]
+      },
+      {
+        id: "loan-mod-tab",
+        phase: "PrivateCompany2 — Loan Modification",
+        title: "Open Loan Modification tab",
+        tags: ["portal"],
+        summary: "Main tab or #moretabs menu; JS fallback if off-screen.",
+        body: `
+          <ul>
+            <li><code>open_loan_modification_tab()</code> waits for <code>#loan-modification</code> and Apply Discount link.</li>
+            <li>Timeouts → <code>error</code> with timeout message.</li>
+          </ul>
+        `,
+        flow: ["loan-mod-tab", "processed-today"]
+      },
+      {
+        id: "processed-today",
+        phase: "PrivateCompany2 — Loan Modification",
+        title: "Processed payment today (fail-safe)",
+        tags: ["guard"],
+        summary: "<code>find_processed_payment_today()</code> on discount table — any Processed row dated today.",
+        body: `
+          <ul>
+            <li>Ignores <strong>Reverted</strong> rows; amount need not match CSV.</li>
+            <li>If found → <code>already_applied</code> unless QoL-N15 ON.</li>
+            <li>Before retry: re-check blocks duplicate second submission if another Processed appeared.</li>
+          </ul>
+        `,
+        flow: ["processed-today", "already-proc", "apply-retry"]
+      },
+      {
+        id: "already-proc",
+        phase: "PrivateCompany2 — Loan Modification",
+        title: "Already applied — Processed row (terminal)",
+        tags: ["guard"],
+        summary: "Skip apply; logged with amount/date from portal.",
+        body: `<p>Counter: <strong>Already Applied</strong>.</p>`,
+        flow: ["already-proc"]
+      },
+      {
+        id: "apply-retry",
+        phase: "Apply discount",
+        title: "apply_discount_with_retry (max 2 attempts)",
+        tags: ["portal"],
+        summary: "Modal → As a Payment → amount → Save; verify Processed row; one bounded retry.",
+        body: `
+          <p><strong>Each attempt</strong> (<code>_submit_discount_attempt</code>):</p>
+          <ol>
+            <li><code>open_apply_discount_modal</code></li>
+            <li><code>select_discount_as_payment</code> (radio / label)</li>
+            <li><code>fill_discount_amount</code></li>
+            <li><code>submit_apply_discount</code> — waits out <code>.processing</code> overlay; retries click if intercepted</li>
+            <li><code>accept_confirmation</code> if Orange Yes appears</li>
+            <li><code>read_flash_message</code> · close modals</li>
+          </ol>
+          <p><strong>Verification</strong> (<code>_verify_submission_with_reloads</code>): reload loan-mod tab up to 2 times; look for Processed row matching amount.</p>
+          <ul>
+            <li>Verified → <code>success</code> (message cites Processed date, usually today)</li>
+            <li>Portal flash success text → <code>success</code> without retry (avoid double post)</li>
+            <li>Portal flash error → <code>error</code>, no retry</li>
+            <li>No flash, no row after attempt 1 → one retry if no conflicting Processed today</li>
+            <li>After attempt 2 still no row → <code>error</code></li>
+          </ul>
+        `,
+        flow: ["apply-retry", "success", "error-out"]
+      },
+      {
+        id: "success",
+        phase: "Outcomes",
+        title: "Success (terminal)",
+        tags: ["out"],
+        summary: "Payment Applied — Processed row confirmed.",
+        body: `<p>Counter: <strong>Applied</strong>. COMPLETE row includes worker_id, message, processed_at.</p>`,
+        flow: ["success"]
+      },
+      {
+        id: "error-out",
+        phase: "Outcomes",
+        title: "Error (terminal)",
+        tags: ["out"],
+        summary: "Timeouts, modal failures, verification miss, browser errors.",
+        body: `<p>Counter: <strong>Errors</strong>. See <code>error_rules.json</code> for UI grouping.</p>`,
+        flow: ["error-out"]
+      },
+      {
+        id: "complete",
+        phase: "Run finish",
+        title: "COMPLETE CSV + notify",
+        tags: ["out"],
+        summary: "Merge worker results → <code>{input}_COMPLETE_LOANMOD.csv</code>.",
+        body: `
+          <ul>
+            <li>Written beside input CSV; prior COMPLETE archived under <code>source/runs/</code>.</li>
+            <li>Twilio summary if configured; email if <code>[email] enabled</code> in Config.txt.</li>
+            <li>Incomplete run → platform <strong>FS-P8</strong> incomplete CSV when attempted &lt; total.</li>
+          </ul>
+        `,
+        flow: ["complete"]
+      }
+    ];
+
+    const byId = Object.fromEntries(STEPS.map(s => [s.id, s]));
+    let active = STEPS[0].id;
+
+    function renderNav(filter) {
+      const nav = document.getElementById("nav");
+      const q = (filter || "").toLowerCase();
+      const phases = [...new Set(STEPS.map(s => s.phase))];
+      let html = '<input type="search" id="q" placeholder="Filter steps…" value="' + (filter || "") + '" />';
+      for (const phase of phases) {
+        const items = STEPS.filter(s => s.phase === phase && (!q || (s.title + s.summary + s.phase).toLowerCase().includes(q)));
+        if (!items.length) continue;
+        html += "<h2>" + phase + "</h2>";
+        for (const s of items) {
+          html += '<button type="button" class="step' + (s.id === active ? " active" : "") + '" data-id="' + s.id + '">' + s.title + "</button>";
+        }
+      }
+      nav.innerHTML = html;
+      nav.querySelector("#q").addEventListener("input", e => renderNav(e.target.value));
+      nav.querySelectorAll("button.step").forEach(btn => {
+        btn.addEventListener("click", () => { active = btn.dataset.id; renderAll(); });
+      });
+    }
+
+    function renderDetail() {
+      const s = byId[active];
+      const tagHtml = (s.tags || []).map(t => {
+        if (t === "guard") return '<span class="badge guard">guard</span>';
+        if (t === "portal") return '<span class="badge portal">PrivateCompany2 UI</span>';
+        if (t === "out") return '<span class="badge out">outcome</span>';
+        return '<span class="badge">step</span>';
+      }).join("");
+      document.getElementById("detail").innerHTML =
+        tagHtml +
+        "<h2>" + s.title + "</h2>" +
+        '<p class="meta">' + s.phase + " · " + s.summary + "</p>" +
+        s.body;
+    }
+
+    function renderFlow() {
+      const s = byId[active];
+      const chain = s.flow || [s.id];
+      const parts = [];
+      for (let i = 0; i < chain.length; i++) {
+        const n = byId[chain[i]];
+        if (!n) continue;
+        let cls = "node action";
+        if (n.tags && n.tags.includes("guard")) cls = "node guard";
+        if (n.tags && n.tags.includes("out")) cls = n.id.includes("error") ? "node fail" : "node terminal";
+        parts.push('<div class="' + cls + '" data-id="' + n.id + '" title="' + n.title + '">' + n.title + "</div>");
+        if (i < chain.length - 1) parts.push('<span class="arrow">→</span>');
+      }
+      document.getElementById("mini-flow").innerHTML = "<h3 style=\"margin:0 0 0.5rem;font-size:0.95rem;color:var(--muted)\">Flow slice for this step</h3><div class=\"flow\">" + parts.join("") + "</div>";
+      document.querySelectorAll("#mini-flow .node").forEach(el => {
+        el.addEventListener("click", () => { active = el.dataset.id; renderAll(); });
+      });
+    }
+
+    function renderAll() {
+      renderNav(document.getElementById("q")?.value || "");
+      renderDetail();
+      renderFlow();
+    }
+    renderAll();
+  </script>
+</body>
+</html>

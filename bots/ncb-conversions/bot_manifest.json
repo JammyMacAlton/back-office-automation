@@ -1,0 +1,168 @@
+{
+  "id": "new-conversion-bot",
+  "name": "NEW CONVERSION BOT",
+  "description": "PrivateCompany2 Combined Conversion 8.16.20 — Auto / Home / Mixed policy conversion from CSV with manual or RAM-efficiency workers.",
+  "version": "8.16.20",
+  "badge": "CV",
+  "color": "#14b8a6",
+  "category": "PrivateCompany2 Tasks",
+  "tab": "privatecompany2",
+  "adapter": "adapter.py",
+  "capabilities": [
+    "privatecompany2_conversion",
+    "csv_input",
+    "auto_home_mixed",
+    "ram_efficiency_workers"
+  ],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [
+        ".csv"
+      ],
+      "required": true,
+      "label": "Conversion CSV (Auto/Home/Mixed)"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 2,
+      "min": 1,
+      "max": 12,
+      "label": "Workers"
+    },
+    {
+      "key": "privatecompany2_store",
+      "type": "segmented",
+      "required": true,
+      "label": "PrivateCompany2 Store",
+      "options": [
+        {
+          "value": "2",
+          "label": "Store 2 (PRIV-2)"
+        },
+        {
+          "value": "3",
+          "label": "Store 3 (PRIV-3)"
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "{input}_Complete.csv",
+      "label": "Conversion results CSV (Complete or Incomplete)"
+    },
+    {
+      "key": "fixes",
+      "path_hint": "{input}_Fixes.xlsx",
+      "label": "Fixes"
+    }
+  ],
+  "results_ui": {
+    "id_label": "Name",
+    "id_keys": [
+      "name",
+      "Name"
+    ],
+    "columns": [
+      {
+        "key": "quote_id",
+        "label": "Quote ID"
+      },
+      {
+        "key": "loan_id",
+        "label": "Loan Id"
+      },
+      {
+        "key": "name",
+        "label": "Name"
+      },
+      {
+        "key": "status",
+        "label": "Status"
+      },
+      {
+        "key": "error_message",
+        "label": "Message"
+      },
+      {
+        "key": "fix_action",
+        "label": "Fix"
+      }
+    ],
+    "error_statuses": [
+      "FAIL",
+      "Failed",
+      "failed",
+      "error"
+    ],
+    "tabs": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "needs_rerun",
+        "label": "Needs re-run",
+        "filter": {
+          "key": "rerun_eligible",
+          "op": "eq",
+          "value": "yes"
+        }
+      },
+      {
+        "id": "missing_loan_id",
+        "label": "Missing loan ID",
+        "filter": {
+          "key": "status",
+          "op": "in",
+          "value": [
+            "INCOMPLETE",
+            "incomplete"
+          ]
+        }
+      },
+      {
+        "id": "completed",
+        "label": "Completed",
+        "filter": {
+          "key": "status",
+          "op": "in",
+          "value": [
+            "SUCCESS",
+            "success"
+          ]
+        }
+      }
+    ],
+    "counter_order": [
+      "Total",
+      "Attempted",
+      "Remaining",
+      "Success",
+      "Failed",
+      "Missing loan ID",
+      "VIN Exists",
+      "Workers"
+    ]
+  },
+  "config_files": [
+    "source/config.txt",
+    "config.txt",
+    "source/config.sample.txt"
+  ],
+  "input_scan": {
+    "warn_above_rows": 200,
+    "required_columns": [
+      "Quote ID"
+    ],
+    "id_columns": [
+      "Quote ID",
+      "QuoteId"
+    ],
+    "history_compare": true
+  }
+}

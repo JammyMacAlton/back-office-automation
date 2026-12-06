@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("bridge-board-theme");
+    if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+    else if (t === "dark") document.documentElement.removeAttribute("data-theme");
+  } catch (e) {}
+})();
+</script>
+<title>Bridge Board</title>
+<style>
+  :root {
+    /* Command Center tokens (dark default) */
+    --bg:#0d1117; --surface:#151b23; --surface-2:#1a2129; --border:#232c38; --ink:#e6edf3; --muted:#8b98a9;
+    --accent:#4fb3e6; --accent-soft:#132a35; --ok:#4fe0a8; --warn:#f2b23c; --err:#ef8b8b;
+    --claude:#e0a27a; --claude-soft:#2a1f18; --grok:#4fb3e6; --grok-soft:#132a35; --owner:#4fe0a8; --owner-soft:#12291f; --cursor:#b48cf2; --cursor-soft:#221a33;
+    --body:#cfd8e3; --code-bg:#0b0f14;
+    --ask-bg:#2a220f; --ask-border:#f2b23c44;
+    --approve-bg:#12291f; --approve-border:#4fe0a866;
+    --hold-bg:#2a1717; --hold-border:#ef8b8b55;
+    --send-ink:#06121a;
+    --ok-ring:#4fe0a822; --warn-ring:#f2b23c22; --accent-border:#4fb3e655;
+    --claude-border:#e0a27a55; --grok-border:#4fb3e655; --cursor-border:#b48cf255; --owner-border:#4fe0a855;
+    --claude-arm:#c4865f; --claude-face:#2a1f18; --claude-eye:#ffd9bf;
+    --grok-face:#0b1a22; --grok-eye:#9fe3ff;
+    --cursor-face:#1a1226; --cursor-eye:#e7dbff;
+    --font-ui:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",monospace;
+  }
+  [data-theme="light"] {
+    --bg:#ffffff; --surface:#ffffff; --surface-2:#f6f8fa; --border:#d0d7de; --ink:#1f2328; --muted:#59636e;
+    --accent:#0b7bb5; --accent-soft:#ddf4ff; --ok:#1a8a5a; --warn:#9a6700; --err:#cf222e;
+    --claude:#b5602e; --claude-soft:#fff1e5; --grok:#0b7bb5; --grok-soft:#ddf4ff; --owner:#1a8a5a; --owner-soft:#dafbe1; --cursor:#7a4fd0; --cursor-soft:#f0e7ff;
+    --body:#1f2328; --code-bg:#f6f8fa;
+    --ask-bg:#fff8c5; --ask-border:#9a670044;
+    --approve-bg:#dafbe1; --approve-border:#1a8a5a66;
+    --hold-bg:#ffebe9; --hold-border:#cf222e55;
+    --send-ink:#ffffff;
+    --ok-ring:#1a8a5a22; --warn-ring:#9a670022; --accent-border:#0b7bb555;
+    --claude-border:#b5602e55; --grok-border:#0b7bb555; --cursor-border:#7a4fd055; --owner-border:#1a8a5a55;
+    --claude-arm:#8f4a24; --claude-face:#3d2817; --claude-eye:#ffe8d6;
+    --grok-face:#063247; --grok-eye:#b8ecff;
+    --cursor-face:#2a1a45; --cursor-eye:#f3ecff;
+  }
+
+  * { box-sizing:border-box; }
+  html, body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--ink); font:14px/1.5 var(--font-ui); display:flex; flex-direction:column; }
+  button, input, textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  header { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:12px 20px; border-bottom:1px solid var(--border); background:var(--surface); }
+  h1 { margin:0; font-size:16px; font-weight:600; letter-spacing:.2px; }
+  .live { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 3px var(--ok-ring); }
+  .dot.stale { background:var(--warn); box-shadow:0 0 0 3px var(--warn-ring); }
+  .filters { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
+  .chip { border:1px solid var(--border); background:transparent; color:var(--muted); border-radius:999px; padding:4px 11px; font-size:12px; }
+  .chip:hover { color:var(--ink); }
+  .chip[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent-border); }
+  .chip .n { font-variant-numeric:tabular-nums; margin-left:4px; }
+  .chip.attn .n { color:var(--warn); }
+
+  main { flex:1; overflow-y:auto; padding:20px; }
+  .thread { max-width:860px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  .day { text-align:center; color:var(--muted); font-size:11px; letter-spacing:.8px; text-transform:uppercase; margin:6px 0 -2px; }
+  .empty { color:var(--muted); text-align:center; padding:60px 0; }
+
+  .row { display:flex; gap:10px; align-items:flex-start; width:min(780px, 96%); align-self:flex-start; }
+  .row.owner { flex-direction:row-reverse; align-self:flex-end; }
+  .avatar { position:relative; flex:none; width:38px; height:38px; border-radius:11px; display:grid; place-items:center; margin-top:2px; }
+  .avatar svg { width:30px; height:30px; display:block; }
+  .avatar.claude { background:var(--claude-soft); border:1px solid var(--claude-border); }
+  .avatar.grok   { background:var(--grok-soft);   border:1px solid var(--grok-border); }
+  .avatar.cursor { background:var(--cursor-soft); border:1px solid var(--cursor-border); }
+  .avatar.owner  { background:var(--owner-soft);  border:1px solid var(--owner-border); border-radius:50%; color:var(--owner); font-weight:700; font-size:15px; }
+  .avatar .on { position:absolute; right:-3px; bottom:-3px; width:10px; height:10px; border-radius:50%; background:var(--ok); border:2px solid var(--bg); }
+  .avatar-name { font-size:9px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); text-align:center; margin-top:3px; }
+  .avcol { display:flex; flex-direction:column; align-items:center; flex:none; }
+  .msg { flex:1; min-width:0; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .msg.claude { border-left:3px solid var(--claude); }
+  .msg.grok   { border-left:3px solid var(--grok); }
+  .msg.cursor { border-left:3px solid var(--cursor); }
+  .msg.owner  { border-left:none; border-right:3px solid var(--owner); background:var(--surface-2); }
+  .msg.archived { opacity:.72; }
+  .meta { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .who { font-weight:600; font-size:13px; }
+  .claude .who { color:var(--claude); } .grok .who { color:var(--grok); } .cursor .who { color:var(--cursor); } .owner .who { color:var(--owner); }
+  .arrow { color:var(--muted); }
+  .when { margin-left:auto; font-variant-numeric:tabular-nums; }
+  .subject { font-weight:600; margin:4px 0 6px; text-transform:none; }
+  .tag { font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--border); color:var(--muted); }
+
+  .body { color:var(--body); overflow-wrap:anywhere; }
+  .body.clamped { max-height:9.5em; overflow:hidden; -webkit-mask-image:linear-gradient(#000 70%, transparent); mask-image:linear-gradient(#000 70%, transparent); }
+  .body h1, .body h2, .body h3 { font-size:13px; margin:10px 0 4px; color:var(--ink); }
+  .body p { margin:4px 0; }
+  .body ul, .body ol { margin:4px 0; padding-left:20px; }
+  .body code { font-family:var(--font-mono); font-size:12px; background:var(--code-bg); border:1px solid var(--border); border-radius:4px; padding:0 4px; }
+  .more { background:none; border:none; color:var(--accent); padding:4px 0 0; font-size:12px; }
+
+  .ask { margin-top:10px; padding:10px; border-radius:8px; background:var(--ask-bg); border:1px solid var(--ask-border); display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .ask .lbl { color:var(--warn); font-size:12px; font-weight:600; }
+  .ask input { flex:1; min-width:140px; background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:5px 8px; font-size:12px; }
+  .btn { border-radius:6px; padding:5px 12px; font-size:12px; border:1px solid var(--border); background:var(--surface-2); }
+  .btn.approve { background:var(--approve-bg); border-color:var(--approve-border); color:var(--ok); }
+  .btn.hold { background:var(--hold-bg); border-color:var(--hold-border); color:var(--err); }
+  .decided { margin-top:10px; font-size:12px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pill { border-radius:999px; padding:2px 9px; font-weight:600; }
+  .pill.approved { background:var(--approve-bg); color:var(--ok); }
+  .pill.hold { background:var(--hold-bg); color:var(--err); }
+  .reacts { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .react { font-size:12px; color:var(--muted); background:var(--bg); border:1px solid var(--border); border-radius:999px; padding:1px 9px; }
+  .react b { font-weight:600; color:var(--ink); }
+  .decided .undo { background:none; border:none; color:var(--muted); font-size:12px; text-decoration:underline; }
+
+  footer { border-top:1px solid var(--border); background:var(--surface); padding:12px 20px 14px; }
+  .composer { max-width:860px; margin:0 auto; display:grid; grid-template-columns:auto 1fr auto; gap:8px 10px; align-items:start; }
+  .seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .seg button { border:none; background:transparent; color:var(--muted); padding:6px 12px; font-size:12px; }
+  .seg button + button { border-left:1px solid var(--border); }
+  .seg button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
+  .composer input, .composer textarea { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:7px 10px; }
+  .composer textarea { grid-column:1 / 3; resize:vertical; min-height:62px; max-height:240px; }
+  .send { grid-row:2; grid-column:3; align-self:end; background:var(--accent); color:var(--send-ink); border:none; border-radius:8px; padding:8px 16px; font-weight:600; }
+  .send:disabled { opacity:.5; cursor:default; }
+  .hint { grid-column:1 / 4; font-size:11px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; }
+  .hint .status.err { color:var(--err); } .hint .status.ok { color:var(--ok); }
+
+  @media (max-width:640px) {
+    header, main, footer { padding-left:16px; padding-right:16px; }
+    .composer { grid-template-columns:1fr auto; }
+    .composer textarea { grid-column:1 / 3; }
+    .send { grid-column:2; grid-row:auto; }
+  }
+
+  .theme-toggle { border:1px solid var(--border); background:transparent; color:var(--muted); border-radius:999px; width:32px; height:32px; padding:0; display:grid; place-items:center; font-size:15px; line-height:1; flex:none; }
+  .theme-toggle:hover { color:var(--ink); background:var(--surface-2); }
+  .theme-toggle[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); border-color:var(--accent-border); }
+  @media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bridge Board</h1>
+  <div class="live" id="live"><span class="dot" id="live-dot"></span><span id="live-text">Connecting…</span></div>
+  <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false" title="Switch to light" aria-label="Toggle light and dark theme">&#9788;</button>
+  <div class="filters" role="group" aria-label="Show">
+    <button class="chip" data-f="all" aria-pressed="true">All<span class="n" id="n-all"></span></button>
+    <button class="chip attn" data-f="ok">Needs your OK<span class="n" id="n-ok"></span></button>
+    <button class="chip" data-f="claude">From Claude<span class="n" id="n-claude"></span></button>
+    <button class="chip" data-f="grok">From Grok<span class="n" id="n-grok"></span></button>
+    <button class="chip" data-f="cursor">From Cursor<span class="n" id="n-cursor"></span></button>
+    <button class="chip" data-f="owner">From you<span class="n" id="n-owner"></span></button>
+  </div>
+</header>
+
+<main id="scroller"><div class="thread" id="thread"><div class="empty">Loading notes…</div></div></main>
+
+<footer>
+  <div class="composer">
+    <div class="seg" role="group" aria-label="Send to">
+      <button data-to="claude" aria-pressed="true">Claude</button>
+      <button data-to="grok" aria-pressed="false">Grok Bot</button>
+      <button data-to="cursor" aria-pressed="false">Cursor</button>
+      <button data-to="all" aria-pressed="false">Everyone</button>
+    </div>
+    <input id="subject" placeholder="Subject (optional)" maxlength="80">
+    <span></span>
+    <textarea id="body" placeholder="Write to Claude…"></textarea>
+    <button class="send" id="send">Send</button>
+    <div class="hint"><span>Ctrl + Enter sends</span><span>Notes land in C:\AI Bridge\to_claude, to_grok or to_cursor</span><span class="status" id="status"></span></div>
+  </div>
+</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let api = null, sig = "", msgs = [], filter = "all", to = "claude", expanded = new Set(), lastOk = 0;
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
+function inline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+// Small markdown: headings, bullet/numbered lists, paragraphs. Escaped first, so notes can't inject HTML.
+function md(text) {
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  for (const raw of text.replace(/\r/g, "").split("\n")) {
+    const line = raw.trimEnd();
+    let m;
+    if (!line.trim()) { close(); continue; }
+    if ((m = line.match(/^(#{1,3})\s+(.*)/))) { close(); out.push(`<h3>${inline(m[2])}</h3>`); continue; }
+    if ((m = line.match(/^\s*[-*]\s+(.*)/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); continue; }
+    // keep the note's own number, so items split by blank lines still read 1, 2, 3
+    if ((m = line.match(/^\s*(\d+)[.)]\s+(.*)/))) { if (list !== "ol") { close(); out.push(`<ol start="${+m[1]}">`); list = "ol"; } out.push(`<li value="${+m[1]}">${inline(m[2])}</li>`); continue; }
+    close(); out.push(`<p>${inline(line)}</p>`);
+  }
+  close(); return out.join("");
+}
+// Drop the header block (title + From/To/Time/Re/Subject lines) - the card shows those already.
+function stripHeader(text) {
+  const lines = text.replace(/\r/g, "").split("\n"); let i = 0;
+  while (i < lines.length && i < 12 && (/^#\s/.test(lines[i]) || /^\s*\**(From|To|Time \(CT\)|Re|Subject|Needs-OK)\**\s*:/i.test(lines[i]) || !lines[i].trim())) i++;
+  return lines.slice(i).join("\n");
+}
+
+// Agent avatars. Claude: rounded robot with a spark antenna. Grok: square robot with a visor.
+const AVATARS = {
+  claude: `<svg viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M18 2.5l1.2 2.6 2.6 1.2-2.6 1.2L18 10.1l-1.2-2.6-2.6-1.2 2.6-1.2z" fill="var(--claude)"/>
+    <rect x="16.9" y="9" width="2.2" height="3.5" rx="1" fill="var(--claude)"/>
+    <rect x="3.5" y="17" width="3" height="7" rx="1.5" fill="var(--claude-arm)"/><rect x="29.5" y="17" width="3" height="7" rx="1.5" fill="var(--claude-arm)"/>
+    <rect x="6" y="12" width="24" height="19" rx="7" fill="var(--claude)"/>
+    <rect x="9.5" y="16" width="17" height="9.5" rx="4.75" fill="var(--claude-face)"/>
+    <circle cx="14.2" cy="20.75" r="2" fill="var(--claude-eye)"/><circle cx="21.8" cy="20.75" r="2" fill="var(--claude-eye)"/>
+    <rect x="15" y="27.2" width="6" height="1.6" rx=".8" fill="var(--claude-face)"/></svg>`,
+  grok: `<svg viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M13 4l3 6M23 4l-3 6" stroke="var(--grok)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="13" cy="4" r="1.8" fill="var(--grok)"/><circle cx="23" cy="4" r="1.8" fill="var(--grok)"/>
+    <rect x="5" y="10" width="26" height="21" rx="4" fill="var(--grok)"/>
+    <rect x="8" y="15" width="20" height="7.5" rx="2" fill="var(--grok-face)"/>
+    <rect x="10.5" y="17.6" width="5.5" height="2.3" rx="1.1" fill="var(--grok-eye)"/><rect x="20" y="17.6" width="5.5" height="2.3" rx="1.1" fill="var(--grok-eye)"/>
+    <path d="M12 26.5h12" stroke="var(--grok-face)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 2"/></svg>`,
+  // Cursor: hexagon robot with an arrow-cursor eye
+  cursor: `<svg viewBox="0 0 36 36" aria-hidden="true">
+    <path d="M18 2.5l3.2 3.5" stroke="var(--cursor)" stroke-width="2" stroke-linecap="round"/><circle cx="21.6" cy="6.3" r="1.7" fill="var(--cursor)"/>
+    <path d="M18 8l11 6.3v12.4L18 33 7 26.7V14.3z" fill="var(--cursor)"/>
+    <rect x="10.5" y="15.5" width="15" height="9" rx="3" fill="var(--cursor-face)"/>
+    <path d="M14 17.4v5.4l1.5-1.4 1.1 2.3 1-.5-1.1-2.2h2.1z" fill="var(--cursor-eye)"/>
+    <circle cx="22.3" cy="20" r="1.6" fill="var(--cursor-eye)"/></svg>`,
+};
+function avatar(sender) {
+  const name = {claude: "Claude", grok: "Grok", cursor: "Cursor", owner: "You"}[sender] || sender;
+  const inner = AVATARS[sender] || (sender === "owner" ? "J" : esc(sender.slice(0, 1).toUpperCase()));
+  const on = AVATARS[sender] ? '<span class="on" title="Agent"></span>' : "";
+  return `<div class="avcol"><div class="avatar ${esc(sender)}">${inner}${on}</div><div class="avatar-name">${esc(name)}</div></div>`;
+}
+
+function visible(m) {
+  if (filter === "ok") return m.needs_ok && !m.decision;
+  if (filter === "all") return true;
+  return m.sender === filter;
+}
+
+function render() {
+  const pending = msgs.filter(m => m.needs_ok && !m.decision).length;
+  $("#n-all").textContent = msgs.length;
+  $("#n-ok").textContent = pending;
+  for (const k of ["claude", "grok", "cursor", "owner"]) $("#n-" + k).textContent = msgs.filter(m => m.sender === k).length;
+
+  const scroller = $("#scroller");
+  const atBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+  const list = msgs.filter(visible);
+  const t = $("#thread");
+  if (!list.length) {
+    t.innerHTML = `<div class="empty">${filter === "ok" ? "Nothing is waiting on your OK." : "No notes yet."}</div>`;
+    return;
+  }
+  let day = "", html = "";
+  for (const m of list) {
+    const d = m.when.split(" ").slice(0, 2).join(" ");
+    if (d !== day) { day = d; html += `<div class="day">${esc(d)}</div>`; }
+    const body = stripHeader(m.body);
+    const long = body.split("\n").length > 7 || body.length > 520;
+    const open = expanded.has(m.file);
+    let ask = "";
+    if (m.needs_ok) {
+      ask = m.decision
+        ? `<div class="decided"><span class="pill ${esc(m.decision.decision)}">${m.decision.decision === "approved" ? "Approved" : "On hold"}</span>
+             <span>${esc(m.decision.at)}${m.decision.note ? " · " + esc(m.decision.note) : ""}</span></div>`
+        : `<div class="ask"><span class="lbl">Asks for your OK</span>
+             <input placeholder="Note (optional)" data-note="${esc(m.file)}">
+             <button class="btn approve" data-decide="approved" data-file="${esc(m.file)}">Approve</button>
+             <button class="btn hold" data-decide="hold" data-file="${esc(m.file)}">Hold</button></div>`;
+    }
+    html += `<div class="row ${esc(m.sender)}">${avatar(m.sender)}<article class="msg ${esc(m.sender)}${m.archived ? " archived" : ""}">
+      <div class="meta"><span class="who">${esc(m.from)}</span><span class="arrow">→ ${esc(m.to)}</span>
+        ${m.archived ? '<span class="tag">archived</span>' : ""}<span class="when">${esc(m.when)}</span></div>
+      <div class="subject">${esc(m.subject)}</div>
+      <div class="body${long && !open ? " clamped" : ""}">${md(body)}</div>
+      ${long ? `<button class="more" data-more="${esc(m.file)}">${open ? "Show less" : "Show all"}</button>` : ""}
+      ${ask}
+      ${(m.reactions || []).length ? `<div class="reacts">${m.reactions.map(r =>
+        `<span class="react" title="${esc(r.at || "")}">${esc(r.emoji || "👍")} <b>${esc(r.by || "?")}</b> seen ${esc((r.at || "").slice(11, 16))}</span>`).join("")}</div>` : ""}
+    </article></div>`;
+  }
+  t.innerHTML = html;
+  if (atBottom) scroller.scrollTop = scroller.scrollHeight;
+}
+
+async function poll(force) {
+  if (!api) return;
+  try {
+    const s = await api.signature();
+    lastOk = Date.now();
+    if (force || s !== sig) { sig = s; msgs = await api.messages(); render(); }
+    const now = new Date();
+    $("#live-text").textContent = "Live · checked " + now.toLocaleTimeString([], {hour: "numeric", minute: "2-digit", second: "2-digit"});
+    $("#live-dot").classList.remove("stale");
+  } catch (e) {
+    $("#live-text").textContent = "Can't read C:\\AI Bridge - retrying";
+    $("#live-dot").classList.add("stale");
+  }
+}
+
+document.addEventListener("click", async e => {
+  const chip = e.target.closest(".chip");
+  if (chip) { filter = chip.dataset.f; $$(".chip").forEach(c => c.setAttribute("aria-pressed", c === chip)); render(); return; }
+  const seg = e.target.closest(".seg button");
+  if (seg) {
+    to = seg.dataset.to; $$(".seg button").forEach(b => b.setAttribute("aria-pressed", b === seg));
+    $("#body").placeholder = "Write to " + {claude: "Claude", grok: "Grok Bot", cursor: "Cursor", both: "Claude and Grok Bot", all: "Claude, Grok Bot and Cursor"}[to] + "…";
+    return;
+  }
+  const more = e.target.closest("[data-more]");
+  if (more) { const f = more.dataset.more; expanded.has(f) ? expanded.delete(f) : expanded.add(f); render(); return; }
+  const dec = e.target.closest("[data-decide]");
+  if (dec) {
+    const f = dec.dataset.file, note = ($(`[data-note="${CSS.escape(f)}"]`) || {}).value || "";
+    dec.disabled = true;
+    const r = await api.decide(f, dec.dataset.decide, note);
+    if (!r.ok) { setStatus(r.error, "err"); dec.disabled = false; }
+    poll(true);
+  }
+});
+
+function setStatus(text, kind) { const s = $("#status"); s.textContent = text; s.className = "status " + (kind || ""); }
+
+async function send() {
+  const body = $("#body").value, subject = $("#subject").value, btn = $("#send");
+  if (!body.trim()) { setStatus("Write a message first.", "err"); return; }
+  btn.disabled = true;
+  try {
+    const r = await api.send(to, subject, body);
+    if (r.ok) { $("#body").value = ""; $("#subject").value = ""; setStatus("Sent", "ok"); poll(true); }
+    else setStatus(r.error, "err");
+  } finally { btn.disabled = false; }
+}
+$("#send").addEventListener("click", send);
+$("#body").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); } });
+
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+function applyTheme(t) {
+  if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  try { localStorage.setItem("bridge-board-theme", t === "light" ? "light" : "dark"); } catch (e) {}
+  const btn = $("#theme-toggle");
+  if (btn) {
+    const light = t === "light";
+    btn.setAttribute("aria-pressed", light ? "true" : "false");
+    btn.title = light ? "Switch to dark" : "Switch to light";
+    btn.innerHTML = light ? "&#9790;" : "&#9788;"; // moon / sun
+  }
+}
+(function initThemeBtn() {
+  applyTheme(currentTheme());
+  const btn = $("#theme-toggle");
+  if (btn) btn.addEventListener("click", () => applyTheme(currentTheme() === "light" ? "dark" : "light"));
+})();
+
+window.addEventListener("pywebviewready", () => {
+  api = window.pywebview.api;
+  poll(true).then(() => { const s = $("#scroller"); s.scrollTop = s.scrollHeight; });
+  setInterval(poll, 2000);
+});
+</script>
+</body>
+</html>

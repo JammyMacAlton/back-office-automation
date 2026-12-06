@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "explain_statuses": [
+    "error",
+    "declined",
+    "already_attempted",
+    "already_paid",
+    "escalation_account",
+    "insufficient_funds",
+    "expired_card",
+    "invalid_card"
+  ],
+  "rules": [
+    {
+      "match": "declined by the card issuing bank",
+      "cause": "Issuer declined the card — not a bot failure. Customer needs a different payment method.",
+      "category": "declined"
+    },
+    {
+      "match": "insufficient funds",
+      "cause": "Card has insufficient funds — not a bot failure.",
+      "category": "insufficient_funds"
+    },
+    {
+      "match": "unable to accept this payment",
+      "cause": "Issuer or processor rejected the payment — not a bot failure.",
+      "category": "declined"
+    },
+    {
+      "match": "expired",
+      "cause": "Card is expired — customer needs an updated payment method.",
+      "category": "expired_card"
+    },
+    {
+      "match": "transaction already attempted today",
+      "cause": "A payment attempt already failed today — bot skipped duplicate charge.",
+      "category": "already_attempted"
+    },
+    {
+      "match": "profile sale",
+      "status": "already_attempted",
+      "cause": "Profile Sale attempt already on file today — bot skipped duplicate charge."
+    },
+    {
+      "match": "invalid session",
+      "cause": "Browser session died mid-run. Re-run failed rows."
+    },
+    {
+      "match": "timed out receiving message from renderer",
+      "cause": "Chrome stopped responding. Lower worker count or re-run failed rows."
+    },
+    {
+      "match": "timeout: timed out",
+      "cause": "A browser/page wait timed out — retry the row."
+    },
+    {
+      "match": "chrome session lost",
+      "cause": "Chrome died mid-run. Re-run failed rows."
+    },
+    {
+      "match": "login failed",
+      "cause": "Portal login failed — check credentials in config."
+    }
+  ]
+}

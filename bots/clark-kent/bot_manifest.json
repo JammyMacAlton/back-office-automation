@@ -1,0 +1,233 @@
+{
+  "id": "remove-processed-payments-bot",
+  "name": "Clark Kent Bot",
+  "description": "Clark Kent — policy export + Run_* toggles. CK-9 admin, CK-2/8/7/6/5, CK-A Run_Analysis (email, address, PrivateCompany7, ACH validation), CK-NOTE/CK-SUMMARY. CSV or Excel.",
+  "version": "1.8.257",
+  "badge": "CRM",
+  "color": "#f97316",
+  "category": "PrivateCompany1 Conversion Tasks",
+  "tab": "privatecompany1",
+  "adapter": "adapter.py",
+  "capabilities": [
+    "privatecompany1_crm_login",
+    "remove_processed_payments",
+    "csv_quoteid_input",
+    "ram_efficiency_workers"
+  ],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [
+        ".csv",
+        ".xlsx"
+      ],
+      "required": true,
+      "label": "Quote ID CSV or Excel"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 12,
+      "min": 1,
+      "max": 16,
+      "label": "Workers",
+      "hint": "Best range is 12–16. Default 12; slide to 16 if PrivateCompany1 stays clean."
+    },
+    {
+      "key": "run_note_scrape",
+      "type": "bool",
+      "default": false,
+      "label": "Run Note Scrape",
+      "hint": "Uses QuoteId from your CSV/Excel only — scrapes History tab notes to one CSV file. Skips CK-2 through CK-9."
+    },
+    {
+      "key": "notes_since",
+      "type": "date",
+      "default": "",
+      "label": "Notes since",
+      "hint": "Only keep History notes on this date or newer. Leave blank to scrape all notes.",
+      "show_when": "run_note_scrape"
+    },
+    {
+      "key": "run_analysis",
+      "type": "bool",
+      "default": false,
+      "label": "Run Analysis Mode (read-only)",
+      "hint": "Read-only check of each QuoteId - address, product, email, recording, first payment, cost, mileage. Skips CK-2 through CK-9, changes nothing in the CRM. Workers are capped at 4 for this mode."
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "{input}_COMPLETE_REMOVE_PROCESSED.csv",
+      "label": "Remove processed results CSV (named from input)"
+    },
+    {
+      "key": "results_simple",
+      "path_hint": "{input}_RESULTS.xlsx",
+      "label": "Human-readable results Excel (9 columns)"
+    },
+    {
+      "key": "notes_scrape",
+      "path_hint": "{input}_NOTES.csv",
+      "label": "History notes (Notes since cutoff, or all if blank)"
+    },
+    {
+      "key": "notes_manifest",
+      "path_hint": "{input}_NOTES_MANIFEST.csv",
+      "label": "Note scrape status per QuoteId"
+    }
+  ],
+  "results_ui": {
+    "id_label": "Quote ID",
+    "id_keys": [
+      "quote_id",
+      "Quote ID",
+      "QuoteId"
+    ],
+    "results_hint": "Live Quote ID outcomes — use Scheduled to confirm CK-5 payments were applied.",
+    "columns": [
+      {
+        "key": "quote_id",
+        "label": "Quote ID"
+      },
+      {
+        "key": "status",
+        "label": "Status"
+      },
+      {
+        "key": "FinanceFirstPaymentDate",
+        "label": "First pay date"
+      },
+      {
+        "key": "ck2_outcome",
+        "label": "Program"
+      },
+      {
+        "key": "ck8_outcome",
+        "label": "Loan ID"
+      },
+      {
+        "key": "ck9_outcome",
+        "label": "Admin"
+      },
+      {
+        "key": "ck7_outcome",
+        "label": "Product"
+      },
+      {
+        "key": "ck4_outcome",
+        "label": "Remove"
+      },
+      {
+        "key": "ck3_outcome",
+        "label": "Card"
+      },
+      {
+        "key": "pif_outcome",
+        "label": "PIF"
+      },
+      {
+        "key": "first_pmt_outcome",
+        "label": "First Pmt"
+      },
+      {
+        "key": "ck6_outcome",
+        "label": "Next Pmt"
+      },
+      {
+        "key": "ck5_outcome",
+        "label": "Schedule"
+      },
+      {
+        "key": "note_outcome",
+        "label": "Note"
+      },
+      {
+        "key": "run_note_outcome",
+        "label": "Run note"
+      },
+      {
+        "key": "steps_run",
+        "label": "Steps"
+      },
+      {
+        "key": "summary_short",
+        "label": "Summary"
+      },
+      {
+        "key": "worker_id",
+        "label": "Worker"
+      },
+      {
+        "key": "processed_at",
+        "label": "Time"
+      }
+    ],
+    "tabs": [
+      {
+        "id": "all",
+        "label": "All"
+      },
+      {
+        "id": "scheduled",
+        "label": "Scheduled",
+        "filter": {
+          "key": "ck5_outcome",
+          "op": "startsWith",
+          "value": "done"
+        }
+      },
+      {
+        "id": "not_scheduled",
+        "label": "Not scheduled",
+        "filter": {
+          "key": "ck5_outcome",
+          "op": "startsWith",
+          "value": "skipped"
+        }
+      },
+      {
+        "id": "errors",
+        "label": "Errors",
+        "filter": {
+          "key": "status",
+          "op": "in",
+          "value": [
+            "error",
+            "failure",
+            "failed"
+          ]
+        }
+      }
+    ],
+    "error_statuses": [
+      "error",
+      "failure",
+      "failed"
+    ],
+    "counter_order": [
+      "Total",
+      "Attempted",
+      "Remaining",
+      "Note rows",
+      "Workers",
+      "Workers Max",
+      "Scheduled",
+      "Schedule terms",
+      "Schedule skipped",
+      "Removed",
+      "Skipped",
+      "Errors"
+    ]
+  },
+  "config_files": [
+    "source/Config.txt",
+    "Config.txt",
+    "source/AdminConfig.txt",
+    "AdminConfig.txt",
+    "source/.env",
+    ".env"
+  ]
+}

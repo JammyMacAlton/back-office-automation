@@ -1,0 +1,81 @@
+{
+  "id": "privatecompany2-collection-cron",
+  "name": "PrivateCompany2 Collection Cron",
+  "description": "Submits PrivateCompany2 collection payments from a Loan ID + Amount CSV. Runs inside Command Center with parallel Chrome workers, escalation skips, and Twilio SMS on finish.",
+  "version": "2.0.17",
+  "badge": "LC",
+  "color": "#22c55e",
+  "category": "PrivateCompany2 Tasks",
+  "tab": "privatecompany2",
+  "adapter": "adapter.py",
+  "capabilities": [
+    "privatecompany2_collection_cron",
+    "csv_payment_input",
+    "ram_efficiency_workers"
+  ],
+  "inputs": [
+    {
+      "key": "csv_path",
+      "type": "file",
+      "accept": [".csv"],
+      "required": true,
+      "label": "Loan Id + Amount + Dealer CSV"
+    },
+    {
+      "key": "worker_count",
+      "type": "int",
+      "default": 4,
+      "min": 1,
+      "max": 12,
+      "label": "Workers"
+    }
+  ],
+  "outputs": [
+    {
+      "key": "results",
+      "path_hint": "{input}_COMPLETE_COLLECTION.csv",
+      "label": "Collection results CSV (named from input)"
+    }
+  ],
+  "results_ui": {
+    "id_label": "Loan ID",
+    "id_keys": ["loan_id", "Loan ID"],
+    "columns": [
+      {"key": "loan_id", "label": "Loan ID"},
+      {"key": "amount", "label": "Amount"},
+      {"key": "dealer", "label": "Dealer"},
+      {"key": "status", "label": "Status"},
+      {"key": "message", "label": "Message"},
+      {"key": "worker_id", "label": "Worker"},
+      {"key": "processed_at", "label": "Time"}
+    ],
+    "error_statuses": ["error", "declined", "expired_card", "insufficient_funds"],
+    "counter_order": [
+      "Total",
+      "Attempted",
+      "Remaining",
+      "Workers",
+      "Workers Max",
+      "Captured",
+      "Already Paid",
+      "Already Attempted",
+      "Declined",
+      "Expired",
+      "Insufficient",
+      "Escalation",
+      "Errors"
+    ]
+  },
+  "config_files": [
+    "source/Config.txt",
+    "Config.txt",
+    "source/.env",
+    ".env"
+  ],
+  "input_scan": {
+    "warn_above_rows": 3000,
+    "required_columns": ["Loan Id", "Amount", "Dealer"],
+    "id_columns": ["Loan Id", "Loan ID"],
+    "history_compare": true
+  }
+}

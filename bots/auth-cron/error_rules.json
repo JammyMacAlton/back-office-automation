@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "match": "authorization",
+      "status": "success",
+      "cause": "Payment authorization completed successfully."
+    },
+    {
+      "match": "add payment",
+      "cause": "PrivateCompany1 Add Payment step failed — check policy page load and payment type."
+    },
+    {
+      "match": "paper check",
+      "cause": "Paper check authorization issue — verify Payment Type and Method Source."
+    },
+    {
+      "match": "credit card",
+      "cause": "Credit card authorization issue — verify card fields and policy status."
+    }
+  ]
+}
