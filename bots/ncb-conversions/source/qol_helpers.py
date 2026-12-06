@@ -1578,7 +1578,9 @@ ACH_TRANSIT_DIGITS = 9
 CARD_NOT_UPDATED_ERROR_TYPE = "card_not_updated"
 INVALID_ACH_ERROR_TYPE = "invalid_ach"
 MONTHLY_PAYMENT_EXCEEDS_LIMIT_ERROR_TYPE = "monthly_payment_exceeds_limit"
-MONTHLY_PAYMENT_CAP = 0.0  # cap limited price - kept private
+# Private value (a cap limited price); production reads the real number from private config. 0 in this public copy fails closed: 
+# every estimate counts as over the cap, so no contract is quoted.
+MONTHLY_PAYMENT_CAP = 0.0
 CARD_NOT_UPDATED_MESSAGE = "ACH Savings is not accepted by PrivateCompany2 — card not updated"
 
 
@@ -1797,7 +1799,8 @@ def parse_cost_amount(row: dict) -> float | None:
 # Florida documentary stamp (Store3 / finance worksheet — QoL-N31)
 _FL_STAMP_MULT = 1.0035
 _FL_STAMP_DIVISOR = 100.351225
-_FL_STAMP_UNIT_FEE = 0.0  # fee - kept private
+# Private value (a fee); production reads the real number from private config. 0 here only zeroes this estimate.
+_FL_STAMP_UNIT_FEE = 0.0
 
 
 def _parse_term_months(row: dict) -> int:

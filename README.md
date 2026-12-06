@@ -1,7 +1,7 @@
 # Back-Office Automation Platform
 
-A production automation system that runs the daily payment and collections back office for a vehicle and home
-service-contract business. It was designed and built by Jammy MacAlton, working with a team of AI agents
+A production automation system that runs the daily payment and collections back office for a multi-location
+service-contract business (auto and home plans). It was designed and built by Jammy MacAlton, working with a team of AI agents
 (Grok Bot agents and Claude) under a written set of safety rules.
 
 Every weekday it refreshes a shared operations workbook from five outside systems, charges and authorizes customer
@@ -9,18 +9,65 @@ payments in two web platforms, posts mail-in payments, builds call lists for the
 summary. People still approve anything that moves money for the first time, anything that writes to the CRM in a new
 way, and every change to a dialer or contact list.
 
-> **Privacy note:** names and business details have been removed for privacy. The company is shown as
-> `PrivateCompany`, outside companies and vendors as `PrivateCompany1`, `PrivateCompany2`, and so on, staff as role
-> labels (`Owner`, `Manager`, ...), products as generic plan names (`Autoplan 1`, `Homeplan 1`, ...), and fees and
-> limits as `fee` / `cap limited price`. No customer information of any kind is included.
->
-> This repository is a curated, scrubbed showcase. All logins, config files, data files, customer records and
-> tenant IDs have been removed or replaced with placeholders.
-> The code is shown as written for production; it will not run without the private configs.
->
-> **Naming.** The author's company is called `PrivateCompany`. Every outside company, vendor and platform is anonymised as
-> `PrivateCompany1`, `PrivateCompany2`, and so on, and `PC2` is the short form of `PrivateCompany2`. Dialer list IDs appear as
-> `LIST_ID_A`, `LIST_ID_B` and `LIST_ID_C`. Only tool names (Python, PowerShell, Selenium, Excel, Task Scheduler, Obsidian, Grok, Claude) are real.
+> **Privacy note:** names and business details have been removed for privacy. No customer information of any kind
+> is included: no IDs, names, phone numbers, cards, addresses or sample rows. Logins, config files, data files and
+> tenant IDs are removed or replaced with placeholders. See [Names in this repo](#names-in-this-repo).
+
+## How to evaluate this repo
+
+**In one line:** one person, directing AI agents (Grok and Claude), built and runs a production back office that moves
+real money every weekday, and the safety rules are part of the code, not a policy document.
+
+| Fact | |
+|---|---|
+| What runs | A desktop hub with 20+ browser bots, an unattended daily chain, an Excel refresh pipeline, and the agent workflow |
+| Languages | Python (most of it), PowerShell, one HTML/JS UI file |
+| Size | About 355 files, 159 Python files |
+| Tests included | 5 test files, 75 tests, all on fake data, all passing (see [Tests](#tests)) |
+| Can it run as is? | No. It needs the private logins, configs and outside systems. It is here to be read |
+| History | One commit: this is a scrubbed snapshot of private repos, not the working history |
+
+**Start here** (best files to read, in order):
+
+1. [`pc2-cron-chain/procsafe.py`](pc2-cron-chain/procsafe.py): process cleanup that ends only process IDs it started,
+   never by name, with bounded timeouts. Tested in `test_drive_safe_20261023.py`.
+2. [`command-center/command_center/queue_supervision.py`](command-center/command_center/queue_supervision.py): how a run
+   winds down, detects stalls and stops workers safely. Tested in `test_queue_supervision.py`.
+3. [`bots/auth-cron/source/auth_core.py`](bots/auth-cron/source/auth_core.py) (`authorize_payment`): the payment step,
+   including lost-result protection (a row whose Authorize was clicked is always recorded, never silently dropped or
+   clicked twice). Tested in `test_stop_after_authorize_20261205.py` and `test_no_second_authorize_20261109.py`.
+4. [`command-center/design-notes/BOT_PLUGIN_CONTRACT.md`](command-center/design-notes/BOT_PLUGIN_CONTRACT.md): the
+   plugin contract every bot follows (manifest + adapter): the hub loads only each bot's adapter, never the bot's own app.
+5. [`pc2-cron-chain/chain.py`](pc2-cron-chain/chain.py): the daily orchestrator (dry run by default, hard stops,
+   once-a-day locks, one verified results email).
+6. [`ai-bridge/examples/`](ai-bridge/examples/): a real (redacted) review exchange between the agents.
+
+## Names in this repo
+
+The company is shown as `PrivateCompany`. Each outside company is a numbered placeholder; this table gives its role only.
+
+| Placeholder | Role |
+|---|---|
+| `PrivateCompany1` | CRM (policies, payments, notes) |
+| `PrivateCompany2` (short form `PC2`) | Loan / financing platform |
+| `PrivateCompany3` | Finance partner with its own book of policies |
+| `PrivateCompany4` | Second finance company (appears as a finance-company value on rows) |
+| `PrivateCompany5` | Finance-company portal (hosts the `PrivateCompany3` account export) |
+| `PrivateCompany6` | Reporting / BI tool with a public API |
+| `PrivateCompany7` | Dialer |
+| `PrivateCompany8` | Payment gateway (its transaction report feeds the workbook) |
+| `PrivateCompany9` | Partner named in some cancellation notes |
+
+Other conventions:
+
+- **People:** role labels (`Owner`, `Ops Lead`, `Manager`, `Operator B` ...). Computers: `HUB-PC`, `OPS-PC`.
+- **Products:** generic plan names (`Autoplan 1`-`6`, `Homeplan 1`-`4`, `Addon 1`, a `Pro` tier, `Level 1`-`4`).
+- **Money:** fees and limits are written as `fee` and `cap limited price`. Dialer list IDs are `LIST_ID_A`/`B`/`C`.
+- **Private values in code:** a few constants hold a fee or a cap limited price (for example `AUTH_AMOUNT_CEILING`,
+  `DISCOUNT_AMOUNT_LIMIT`). The real numbers are private, so this copy sets them to `0`, and each one has a comment saying
+  so. Every one of them fails closed at `0`: an amount over the limit is skipped or held for a person, never charged.
+- **Real names kept:** developer tools and services (Python, PowerShell, Selenium, Playwright, Excel/COM, Windows Task
+  Scheduler, Chrome, pywebview, Obsidian, Grok, Claude, GitHub, Twilio, Plaid, Geoapify, Odoo).
 
 ## What it does, end to end
 
@@ -151,12 +198,45 @@ See [docs/multi-agent-workflow.md](docs/multi-agent-workflow.md) and [ai-bridge/
 ├── scheduling/                Bot Scheduler panel, keepalive
 ├── deployment/                publish and auto-update installer
 ├── config-templates/          placeholder configs (real ones are never committed)
+├── requirements.txt           third-party packages
 ├── ai-bridge/                 bridge board tooling + redacted example notes
 └── knowledge-base/            Obsidian vault (workflow and architecture notes)
 ```
 
+## Tests
+
+Five test files are included. They use fake data only (made-up IDs, amounts and computer names) and run without a
+browser or any outside system:
+
+| Test file | What it proves |
+|---|---|
+| `bots/auth-cron/source/test_stop_after_authorize_20261205.py` | A stop that arrives after Authorize is clicked never loses the result |
+| `bots/auth-cron/source/test_no_second_authorize_20261109.py` | Authorize is clicked at most once per row |
+| `bots/auth-cron/source/test_outage_brake.py` | An outage pause keeps the run alive instead of being cut off as stalled |
+| `command-center/command_center/test_queue_supervision.py` | Wind-down, stall detection and stop handling |
+| `pc2-cron-chain/test_drive_safe_20261023.py` | Bounded, windowless subprocesses; cleanup of only the run's own process tree; Excel preflight retries |
+
+```
+pip install -r requirements.txt
+cd bots/auth-cron/source        && python -m pytest -q test_stop_after_authorize_20261205.py test_no_second_authorize_20261109.py test_outage_brake.py
+cd command-center               && python -m pytest -q command_center/test_queue_supervision.py
+cd pc2-cron-chain               && python -m pytest -q test_drive_safe_20261023.py
+```
+
+(The Auth Cron tests also need `command-center` on `PYTHONPATH`.) Production has about 70 more chain test files; they are
+not included because they are built on real run data.
+
+## About this snapshot
+
+- **Windows only, and it will not run as is.** It needs the private logins, configs and the outside systems. Some
+  companion modules (daily report helpers, panel actions) are not included; the code imports them inside functions,
+  so those features are simply absent here.
+- **One commit.** The private repos have the full history; this is a scrubbed snapshot.
+- **Some modules are large** (`chain.py` about 5,500 lines, the conversion bot about 10,000, the hub UI one 5,300-line
+  HTML file). They grew with production fixes and are shown as they run, not refactored for display.
+- **License:** all rights reserved. Shared for review; not licensed for reuse.
+
 ## Tech
 
-Python 3.12 (stdlib-first for the chain), Selenium/Chrome, pywebview, PowerShell + Excel COM, Windows Task Scheduler,
-Twilio SMS, SMTP, PrivateCompany6 public API, Obsidian, pytest (about 70 chain test files, not included here because they are
-built on real run data).
+Python 3.12 (stdlib-first for the chain), Selenium/Chrome, Playwright, pywebview, PowerShell + Excel COM, Windows Task
+Scheduler, Twilio SMS, SMTP, the `PrivateCompany6` public API, Obsidian, pytest. Packages: [`requirements.txt`](requirements.txt).

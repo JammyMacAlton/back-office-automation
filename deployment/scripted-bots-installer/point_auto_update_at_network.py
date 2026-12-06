@@ -24,7 +24,7 @@ def main() -> int:
         print("pywin32 is not installed for this Python - nothing was changed.")
         return 1
     home = Path(os.environ["USERPROFILE"])
-    shared_root = home / "PrivateCompany" / "Owner Owner - New UI for Bot Test"
+    shared_root = home / "PrivateCompany" / "Owner - New UI for Bot Test"
     installer = Path(NET_DIR) / "install_scripted_bots.py"
     if not installer.is_file():
         print(f"Cannot see {installer} - is the office network / Owner's PC up? Nothing was changed.")

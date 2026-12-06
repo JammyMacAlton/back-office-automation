@@ -1,0 +1,13 @@
+# Third-party packages imported by the code in this snapshot (Windows, Python 3.12+).
+# Versions are not pinned here; the production PCs pin them in their own installers.
+selenium          # browser bots (Chrome)
+playwright        # sheet refresh downloads
+pywebview         # Command Center desktop window
+customtkinter     # standalone bot GUIs
+pywin32           # Excel COM, Windows process helpers (pythoncom, win32com, win32process)
+openpyxl          # Excel files
+pandas            # CSV/Excel shaping in a few bots and reports
+requests          # HTTP APIs
+twilio            # SMS reports
+Pillow            # report images
+pytest            # tests

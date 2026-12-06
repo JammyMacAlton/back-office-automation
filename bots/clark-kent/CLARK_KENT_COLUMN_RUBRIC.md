@@ -13,8 +13,8 @@ Auto-regenerated when you click **Use template** in Command Center.
 | **J** | **ProductName** | **CK-7** | CK-7 product filter dropdown |
 | **L** | **ContractNumber** | **CK-9** | CK-9 admin contract search key (PrivateCompany1 Administration) |
 | **M** | **OptionList** | **CK-9** | After plan select: match each name to #cblRateOptions (e.g. Addon 1 +, BRANDED TITLE); select all matches; no match → soft skip |
-| **P** | **TotalCost** | **CK-9 / CK-7** | P≤cap limited price → **monthly** × term (+ **AP**): FS-B29/FS-B32 use **35** or **48** only (**Autoplan 1** + **PrivateCompany Home** → **35**; Autoplan 4/EPT/Autoplan 3 → **48**). CK-9 admin home tiers may still use 12/24/36 labels. P>cap limited price = **full retail** (no multiply). See [PCA_DUAL_INPUT_CK7_SOP.md](docs/PCA_DUAL_INPUT_CK7_SOP.md). |
-| **T** | **FinancePaymentAmount** | **CK-7 / CK-9** | FS-B31: on log exports **T** often equals **P** (both monthly). Premium uses **P** when set; if **P** blank uses **T**. COMPLETE **Premium_If_Using_T** when P≠T (pilot). See [PREMIUM_MATH_SPOT_CHECK.md](docs/PREMIUM_MATH_SPOT_CHECK.md). |
+| **P** | **TotalCost** | **CK-9 / CK-7** | P≤cap limited price → **monthly** × term (+ **AP**): FS-B29/FS-B32 use **35** or **48** only (**Autoplan 1** + **PrivateCompany Home** → **35**; Autoplan 4/EPT/Autoplan 3 → **48**). CK-9 admin home tiers may still use 12/24/36 labels. P>cap limited price = **full retail** (no multiply). See the internal SOP `PCA_DUAL_INPUT_CK7_SOP.md` (not included: built on real policies). |
+| **T** | **FinancePaymentAmount** | **CK-7 / CK-9** | FS-B31: on log exports **T** often equals **P** (both monthly). Premium uses **P** when set; if **P** blank uses **T**. COMPLETE **Premium_If_Using_T** when P≠T (pilot). See the internal note `PREMIUM_MATH_SPOT_CHECK.md` (not included: built on real policies). |
 | **Y** | **BillingStreet** | **CK-A** | CK-A-08 export parity + unit check (column Y) |
 | **Z** | **BillingCity** | **CK-A** | CK-A-08 city vs zip spelling (column Z) |
 | **AA** | **BillingState** | **CK-A** | CK-A-08 address check (column AA) |
@@ -54,8 +54,8 @@ Auto-regenerated when you click **Use template** in Command Center.
 | **M** | **OptionList** | **CK-9** | After plan select: match each name to #cblRateOptions (e.g. Addon 1 +, BRANDED TITLE); select all matches; no match → soft skip |
 | N | FirstName | — |  |
 | O | LastName | — |  |
-| **P** | **TotalCost** | **CK-9 / CK-7** | P≤cap limited price → **monthly** × term (+ **AP**): FS-B29/FS-B32 use **35** or **48** only (**Autoplan 1** + **PrivateCompany Home** → **35**; Autoplan 4/EPT/Autoplan 3 → **48**). CK-9 admin home tiers may still use 12/24/36 labels. P>cap limited price = **full retail** (no multiply). See [PCA_DUAL_INPUT_CK7_SOP.md](docs/PCA_DUAL_INPUT_CK7_SOP.md). |
-| **T** | **FinancePaymentAmount** | **CK-7 / CK-9** | FS-B31: on log exports **T** often equals **P** (both monthly). Premium uses **P** when set; if **P** blank uses **T**. COMPLETE **Premium_If_Using_T** when P≠T (pilot). See [PREMIUM_MATH_SPOT_CHECK.md](docs/PREMIUM_MATH_SPOT_CHECK.md). |
+| **P** | **TotalCost** | **CK-9 / CK-7** | P≤cap limited price → **monthly** × term (+ **AP**): FS-B29/FS-B32 use **35** or **48** only (**Autoplan 1** + **PrivateCompany Home** → **35**; Autoplan 4/EPT/Autoplan 3 → **48**). CK-9 admin home tiers may still use 12/24/36 labels. P>cap limited price = **full retail** (no multiply). See the internal SOP `PCA_DUAL_INPUT_CK7_SOP.md` (not included: built on real policies). |
+| **T** | **FinancePaymentAmount** | **CK-7 / CK-9** | FS-B31: on log exports **T** often equals **P** (both monthly). Premium uses **P** when set; if **P** blank uses **T**. COMPLETE **Premium_If_Using_T** when P≠T (pilot). See the internal note `PREMIUM_MATH_SPOT_CHECK.md` (not included: built on real policies). |
 | Q | FinanceNumPmtsMade | — |  |
 | R | VehicleClass | — |  |
 | S | VIN | — |  |
@@ -103,7 +103,7 @@ Auto-regenerated when you click **Use template** in Command Center.
 
 ## PCA — dual input (filtered vs raw sales log)
 
-Full SOP: [docs/PCA_DUAL_INPUT_CK7_SOP.md](docs/PCA_DUAL_INPUT_CK7_SOP.md).
+Full SOP: `PCA_DUAL_INPUT_CK7_SOP.md` (internal, not included).
 
 ### Path A — Filtered final PCA / admin export
 

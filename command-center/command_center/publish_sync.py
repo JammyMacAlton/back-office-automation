@@ -136,7 +136,7 @@ def _resolve_shared_dest(default: Path) -> Path:
     """The published copy's root, however this PC reaches it.
 
     SHARED_DEST above is the hub's own OneDrive layout. Coworkers sync the same
-    folder as `<home>\\PrivateCompany\\Owner Owner - New UI for Bot Test`, so on
+    folder as `<home>\\PrivateCompany\\Owner - New UI for Bot Test`, so on
     their PCs that path never exists -- which silently disabled the shutdown flag
     ("Stop all Command Centers") and the shared telemetry copies for every
     coworker. When the hub layout is absent and this install is itself a
@@ -709,7 +709,7 @@ def _merge_pick_row(prev: dict, row: dict) -> dict:
         return prev
     prev_src = str(prev.get("source") or "")
     new_src = str(row.get("source") or "")
-    # Team runs from the Owner Owner OneDrive share (hub Fleet/). Prefer hub
+    # Team runs from the Owner OneDrive share (hub Fleet/). Prefer hub
     # over Data Shared Drive when timestamps tie — shared Fleet/ can lag.
     if new_src == "hub" and prev_src != "hub":
         return row

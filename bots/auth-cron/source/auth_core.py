@@ -75,7 +75,9 @@ DEFAULT_PAYMENT_TYPE = "Finance Payment"
 DEFAULT_METHOD_SOURCE = "Credit Card"
 
 # FS-B25: block auths over this amount (all payment types).
-AUTH_AMOUNT_CEILING = 0.0  # cap limited price - real value kept in private config
+# Private value (a cap limited price); production reads the real number from private config. 0 in this public copy fails closed: 
+# every amount counts as over the ceiling, so no row is authorized.
+AUTH_AMOUNT_CEILING = 0.0
 
 LOADER_XPATH = '//div[@id="RadAjaxLoadingPanel1rapAddEditPayment1"]'
 PAYMENT_ROWS_XPATH = (

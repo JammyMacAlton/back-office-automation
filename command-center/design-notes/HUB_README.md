@@ -42,7 +42,7 @@ Run **`_admin\CHECK_LAUNCHERS.bat`** before publish to catch broken `.bat` synta
 3. Run **PUBLISH TO SHARED DRIVE.bat** (or **PUBLISH ALL.bat**).
 4. Coworkers wait for OneDrive, then **RUN COMMAND CENTER.bat** on the shared copy.
 
-See [README_SHARED_DRIVE.md](README_SHARED_DRIVE.md) for coworker-facing docs (copied to the shared folder on publish).
+See `README_SHARED_DRIVE.md` (internal, not included) for coworker-facing docs (copied to the shared folder on publish).
 
 ## Fleet daily digest (on demand)
 

@@ -2284,7 +2284,7 @@ def e2_refusals(ecfg: dict, e: dict) -> list[str]:
                    f"FrameworkBotAdapter whose own finish cleanup closes every bot Chrome on the PC; E2 only runs it with PID-only cleanup")
     if job.get("allow_same_day_apply"):
         out.append(f"bots.{bid}.job.allow_same_day_apply is true - the global same-day override is never used by E2")
-    if job.get("allow_over_escalation_limit") and float(e["escalation_limit"]) <= float(e.get("escalation_cap_limited_price", 0.0)):
+    if job.get("allow_over_escalation_limit") and float(e["escalation_limit"]) <= float(_PC2M().DEFAULTS["escalation_limit"]):
         out.append(f"bots.{bid}.job.allow_over_escalation_limit is true while main_chain.privatecompany2_mailin.escalation_limit is "
                    f"{e['escalation_limit']} - only Owner changes both together")
     if job.get("ignore_same_day_declined") is not True:

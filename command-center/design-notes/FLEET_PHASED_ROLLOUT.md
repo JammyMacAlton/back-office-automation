@@ -451,7 +451,7 @@ Medium — mitigate with allowlist, feature flag, small CSV.
   and calls `Stop-Process -Force`. It hits **every** PC and does not wind Chrome down —
   contradicting guardrail #5 below. Phase 4C should supersede it with a per-host, graceful stop.
 - **Two launch roots.** Per `FLEET_OWNER_SHARE_WORKFLOW.md`, PCs launching from
-  `PrivateCompany\Owner Owner - New UI for Bot Test` are **not** reached by
+  `PrivateCompany\Owner - New UI for Bot Test` are **not** reached by
   `PUBLISH TO SHARED DRIVE.bat`. A future remote-start would silently fail on those PCs.
   Settle this before Phase 4C.
 

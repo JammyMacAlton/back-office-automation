@@ -39,7 +39,9 @@ PAGE_LOAD_WAIT_SECONDS = 20
 NAVIGATE_MAX_ATTEMPTS = 3
 FLASH_MESSAGE_WAIT_SECONDS = 45
 POST_PAYMENT_PAUSE_SECONDS = 1
-ESCALATION_AMOUNT_LIMIT = 0.0  # cap limited price - kept private
+# Private value (a cap limited price); production reads the real number from private config. 0 in this public copy fails closed: 
+# every amount counts as an escalation, so it is skipped and reported, never charged.
+ESCALATION_AMOUNT_LIMIT = 0.0
 # 2026-11-28 (v2.0.17, Owner approved): same fix as PrivateCompany2 Loan Mod 11/25. Headless Chrome ignores
 # --start-maximized and ran at 784x441, so the Confirm payment box (and its submit button) sat
 # partly below the viewport. Give headless workers a real 1920x1080 window.

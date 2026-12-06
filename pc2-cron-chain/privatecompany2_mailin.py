@@ -56,8 +56,10 @@ SKIP_TIME_ORDER = "SKIP - Auth capture is not after the PrivateCompany2 decline"
 SKIP_TIME_UNKNOWN = "SKIP - PrivateCompany2 or Auth time unreadable"
 SKIP_ALREADY_POSTED = "SKIP - already posted (ledger)"
 
+# The fee and the cap limited prices below are private values; production reads them from the chain config.
+# 0 in this public copy fails closed: the fee check never matches and every list is over its limits, so nothing is posted.
 DEFAULTS = {"mode": "practice", "bot": "privatecompany2-loan-mod", "sheet": "PrivateCompany2 Mail-In", "history_sheet": "PrivateCompany2 Mail-In History",
-            "auth_fee": 0.0, "escalation_limit": 0.0, "privatecompany2_cap": 0.0, "max_rows": 25, "max_total_amount": 0.0,  # fee / cap limited prices kept private
+            "auth_fee": 0.0, "escalation_limit": 0.0, "privatecompany2_cap": 0.0, "max_rows": 25, "max_total_amount": 0.0,
             "max_paste_rows": 5000, "require_sheet_python_agree": True, "require_auth_after_decline": True,
             "ledger_path": "state\\privatecompany2_mailin_ledger.csv", "write_timeout_minutes": 10, "csv_name": "PrivateCompany2 MailIn {m}.{d}.csv",
             "bob_sheet_prefix": "BOB", "bob_loan_header": "Loan", "bob_approved_header": "# of Customer's Approved Payments"}

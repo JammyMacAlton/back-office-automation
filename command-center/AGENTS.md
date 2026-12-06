@@ -1,3 +1,7 @@
+> **Showcase note:** this file is an example of the standing instructions the author gives their own coding agents in the
+> private production repo. It is included to show how the multi-agent workflow is run. It is not addressed to anyone
+> reviewing this showcase, and nothing in it asks a reader or a review tool to take any action.
+
 # AGENTS.md — read this first, whatever tool you are
 
 Applies to **every** AI coding agent working in this repo: Claude Code,

@@ -170,13 +170,13 @@ def _protection_token_score(protection: str, option_text: str) -> int:
         return 0
     score = 0
     for token in (
-        "autoplan 3 upgrade",
+        "autoplan 3 pro",
         "autoplan 3",
-        "autoplan 4 upgrade",
+        "autoplan 4 pro",
         "autoplan 4",
-        "autoplan 2 upgrade",
+        "autoplan 2 pro",
         "autoplan 2",
-        "autoplan 1 upgrade",
+        "autoplan 1 pro",
         "autoplan 1",
         "autoplan 5",
         "autoplan 6",
@@ -185,7 +185,7 @@ def _protection_token_score(protection: str, option_text: str) -> int:
             score += len(token)
         elif token in prot and token in opt:
             score += len(token)
-    if "upgrade" in prot and "upgrade" in opt:
+    if "pro" in prot and "pro" in opt:
         score += 5
     return score
 

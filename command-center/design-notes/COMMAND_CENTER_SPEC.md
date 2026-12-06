@@ -19,7 +19,7 @@ CSS/SVG; Tkinter can't reproduce it. Everything else in this spec
 ## Read first
 
 1. [BOT_PLUGIN_CONTRACT.md](BOT_PLUGIN_CONTRACT.md) — adapter + manifest rules (required)
-2. [FUTURE_AI_CONTROL.md](FUTURE_AI_CONTROL.md) — do **not** implement yet; design for it
+2. `FUTURE_AI_CONTROL.md` (internal design note, not included) — do **not** implement yet; design for it
 3. Hub [`bots.json`](../bots.json) — discovery / enable / order
 4. Skeleton under [`command_center/`](../command_center/) — fill in `# CLAUDE: implement` markers
 

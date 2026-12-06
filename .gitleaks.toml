@@ -1,0 +1,8 @@
+# gitleaks config for this showcase. Company names are replaced with placeholders such as "PrivateCompany2";
+# next to the word "Auth" the generic-api-key rule reads them as keys. They are names, not secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Anonymised company-name placeholders"
+regexes = ['''(?i)^privatecompany[0-9]*(_[a-z]+)?$''']

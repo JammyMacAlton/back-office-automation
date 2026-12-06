@@ -9,9 +9,11 @@ FINANCE_PAYMENT_INPUT_ID = (
     "ctl00_ContentPlaceHolder1_DetailsFormView_rntFinFinancePayment"
 )
 
-FINANCE_PAYMENT_REVIEW_MAX = Decimal("0")  # cap limited price - kept private
-FINANCE_PAYMENT_THOUSANDS_MIN = Decimal("0")  # cap limited price - kept private
-TOTAL_COST_REVIEW_MAX = Decimal("0")  # cap limited price - kept private
+# Review thresholds are private values (cap limited prices); production reads them from private config.
+# 0 in this public copy fails closed: every policy is flagged for a person to review.
+FINANCE_PAYMENT_REVIEW_MAX = Decimal("0")
+FINANCE_PAYMENT_THOUSANDS_MIN = Decimal("0")
+TOTAL_COST_REVIEW_MAX = Decimal("0")
 
 
 def evaluate_pricing_review(

@@ -43,8 +43,10 @@ POST_ACTION_PAUSE_SECONDS = 0.35
 SUBMISSION_MAX_ATTEMPTS = 2
 SUBMISSION_VERIFY_ATTEMPTS = 2
 SUBMISSION_VERIFY_PAUSE_SECONDS = 2.0
-ESCALATION_AMOUNT_LIMIT = 0.0  # cap limited price - kept private
-DISCOUNT_AMOUNT_LIMIT = 0.0  # cap limited price - kept private
+# Private value (a cap limited price); production reads the real number from private config. 0 in this public copy fails closed: 
+# every amount counts as over the limit, so it is skipped and reported, never posted.
+ESCALATION_AMOUNT_LIMIT = 0.0
+DISCOUNT_AMOUNT_LIMIT = 0.0
 HEADLESS_WINDOW_SIZE = (1920, 1080)
 CONFIRM_CLOSE_WAIT_SECONDS = 8.0
 
@@ -1788,7 +1790,7 @@ def process_loan_modification(
 
     if is_escalation_amount(amount, escalation_limit) and allow_over_escalation_limit:
         # Command Center toggle "Allow payments over cap limited price": skips ONLY the escalation
-        # gate. The PrivateCompany2 cap limited price cap above always applies.
+        # gate. The PrivateCompany2 cap limited price above always applies.
         log.info(
             "Loan %s - allow_over_escalation_limit: amount $%s exceeds $%s; processing anyway",
             loan_id,
