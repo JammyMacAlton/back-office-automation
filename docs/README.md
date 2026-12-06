@@ -16,6 +16,8 @@ One short page per bot and workflow. The deeper, per-bot wireframes live in the
 | [ncb-conversions.md](ncb-conversions.md) | New contract creation from CSV |
 | [scheduling-and-watchdogs.md](scheduling-and-watchdogs.md) | Task Scheduler, Bot Scheduler, keepalive, watchdog, health checks |
 | [safety-design.md](safety-design.md) | The guardrails |
+| [how-this-is-tested.md](how-this-is-tested.md) | Live walkthroughs, automated rule tests, proven runs |
+| [walkthroughs/](walkthroughs/) | Real walkthrough write-ups (redacted) |
 | [deployment.md](deployment.md) | Publish, SHA-256 stamps, auto-update |
 | [multi-agent-workflow.md](multi-agent-workflow.md) | Grok Bot agents + Claude via the AI Bridge |
 | [knowledge-base.md](knowledge-base.md) | The Obsidian vault |

@@ -23,9 +23,11 @@ real money every weekday, and the safety rules are part of the code, not a polic
 | What runs | A desktop hub with 20+ browser bots, an unattended daily chain, an Excel refresh pipeline, and the agent workflow |
 | Languages | Python (most of it), PowerShell, one HTML/JS UI file |
 | Size | About 360 files, 159 Python files |
-| Tests included | 5 test files, 75 tests, all on fake data, all passing (see [Tests](#tests)) |
+| How it's tested | Three layers: live read-only walkthroughs in hidden browsers, about 4,300 automated test cases in production, and proven runs re-checked item by item (see [How this is tested](#how-this-is-tested)) |
+| Tests included here | 5 test files, 75 tests, all on fake data, all passing (see [Tests](#tests)) |
 | Can it run as is? | No. It needs the private logins, configs and outside systems. It is here to be read |
-| History | One commit: this is a scrubbed snapshot of private repos, not the working history |
+| How long | In daily production since August 2026, built up release by release (see [Timeline](#timeline)) |
+| History | A scrubbed snapshot of private repos, not the working history |
 
 **Start here** (best files to read, in order):
 
@@ -224,9 +226,46 @@ See [docs/multi-agent-workflow.md](docs/multi-agent-workflow.md) and [ai-bridge/
 └── knowledge-base/            Obsidian vault (workflow and architecture notes)
 ```
 
+## How this is tested
+
+Testing is three layers, each catching what the others can't. Full write-up: [docs/how-this-is-tested.md](docs/how-this-is-tested.md).
+
+1. **Live walkthroughs.** Grok or Claude logs in with the bot's own login in a hidden (headless) browser and walks the
+   bot's exact steps on the real site. It reads every field, saves screenshots and stops **before** Save / Submit /
+   Authorize. This catches what fake data can't: site changes, timing races, pop-ups, and window-size problems.
+2. **Automated rule tests.** About **4,300 test cases in 309 files** in production (chain ~1,630, hub ~200, bots ~2,450).
+   Fake rows and fake site answers cover the dangerous cases that can't be staged live. Every incident becomes a dated
+   test, and risky fixes are compared old-vs-new on the same mocked paths.
+3. **Proven runs.** After a money-moving fix, a small run goes live only on the owner's yes. Then every item is re-read
+   in the outside system read-only to confirm it posted **exactly once**.
+
+Real walkthroughs, with names and numbers removed:
+
+| Date | What it found |
+|---|---|
+| [2026-11-25](docs/walkthroughs/2026-11-25-loan-mod-save-race.md) | Mail-in saves silently refused: a background-request race, then a 784 × 441 headless window hiding the confirm box. No double posts, proven loan by loan |
+| [2026-11-28](docs/walkthroughs/2026-11-28-collection-click-retry.md) | The same window problem in the collection cron. Nobody charged, proven from the transaction export. Fix shipped at 118/118 tests with an old-vs-new match |
+| [2026-12-04](docs/walkthroughs/2026-12-04-cancellation-new-crm-ui.md) | The CRM changed its screens: every field checked read-only, then one owner-approved real cancel re-read to confirm |
+
+## Timeline
+
+This was built and hardened over months of daily production, not put together for review.
+
+| When | What |
+|---|---|
+| By late July 2026 | First loan-platform bots built |
+| Aug 10, 2026 | Contract-conversion bot in daily production. 7,880 contracts converted since, across 86 runs by 6 operators |
+| Aug 19, 2026 | Command Center hub put under version control |
+| Oct 8, 2026 | The unattended daily chain starts its run logs. It has run most mornings since |
+| Oct 26, 2026 | The AI Bridge starts. 720 agent notes by Dec 6 |
+| Dec 1, 2026 | The daily chain moves to a second PC and is watched and updated remotely from the hub |
+
+Release counts show how many times each bot was fixed and improved in production. For example, the processed-payments
+cleanup bot is at version 1.8.257, the conversion bot at 8.16.20, the collection cron at 2.0.17, and Auth Cron at 1.3.9.
+
 ## Tests
 
-Five test files are included. They use fake data only (made-up IDs, amounts and computer names) and run without a
+Five of the production test files are included here, the ones that can be shared without real run data. They use fake data only (made-up IDs, amounts and computer names) and run without a
 browser or any outside system:
 
 | Test file | What it proves |
@@ -244,15 +283,16 @@ cd command-center               && python -m pytest -q command_center/test_queue
 cd pc2-cron-chain               && python -m pytest -q test_drive_safe_20261023.py
 ```
 
-(The Auth Cron tests also need `command-center` on `PYTHONPATH`.) Production has about 70 more chain test files; they are
-not included because they are built on real run data.
+(The Auth Cron tests also need `command-center` on `PYTHONPATH`.) The other ~300 production test files are not included,
+because many are built on real run data.
 
 ## About this snapshot
 
 - **Windows only, and it will not run as is.** It needs the private logins, configs and the outside systems. Some
   companion modules (daily report helpers, panel actions) are not included; the code imports them inside functions,
   so those features are simply absent here.
-- **One commit.** The private repos have the full history; this is a scrubbed snapshot.
+- **Snapshot, not history.** The private repos and logs hold the working history (see [Timeline](#timeline)). This is a
+  scrubbed copy.
 - **Some modules are large** (`chain.py` about 5,500 lines, the conversion bot about 10,000, the hub UI one 5,300-line
   HTML file). They grew with production fixes and are shown as they run, not refactored for display.
 - **License:** all rights reserved. Shared for review; not licensed for reuse.
